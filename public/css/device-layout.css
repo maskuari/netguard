@@ -1,4 +1,4 @@
-.device-fullscreen { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 8px; border: 1px solid #a9d7ff; border-radius: 10px; background: #edf8ff; color: #006bed; cursor: pointer; }
+.device-fullscreen { display: none !important; }
 .device-fullscreen[hidden], .device-layout-notice[hidden] { display: none !important; }
 .device-fullscreen svg { width: 21px; height: 21px; }
 .device-layout-notice { position: fixed; z-index: 5000; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); width: min(440px, calc(100% - 28px)); padding: 14px 18px; border: 1px solid #a9d7ff; border-radius: 13px; color: #143965; background: #f5fbff; box-shadow: 0 8px 30px #02172a50; font: 14px/1.5 'Segoe UI', sans-serif; transform: translateX(-50%); }
@@ -73,8 +73,8 @@
     .chapter-one-scene .lab-main { flex: none; overflow: visible; }
     .chapter-one-scene .lab-layout, .chapter-one-scene .ch2-workspace, .ch5-scene .ch5-workspace, .practice-scene .practice-layout { display: grid; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto auto !important; flex: none; }
     .chapter-one-scene .lab-board, .chapter-one-scene .ch2-workbench, .chapter-one-scene .ch5-workbench, .practice-host { height: max(460px, 65dvh); min-height: 0; }
-    .chapter-one-scene .lab-guide, .chapter-one-scene .lab-layout.is-device-stage .lab-guide { height: auto; max-height: 390px; min-height: 190px; }
-    .chapter-one-scene .lab-guide .chapter-guide-scroll, .chapter-one-scene .lab-guide [data-guide-list] { max-height: 240px; overflow-y: auto; }
+    .chapter-one-scene .lab-guide, .chapter-one-scene .lab-layout.is-device-stage .lab-guide { height: auto; max-height: none; min-height: 190px; }
+    .chapter-one-scene .lab-guide .chapter-guide-scroll, .chapter-one-scene .lab-guide [data-guide-list] { max-height: none; overflow-y: visible; }
     .chapter-one-scene.is-material-stage .lab-layout { display: flex; }
     .chapter-one-scene.is-material-stage .lab-board { height: calc(100dvh - 95px); }
     .chapter-one-scene .chapter-navbar .lab-hud { display: none; }
@@ -97,8 +97,32 @@
     .homepage-hero::before { background: linear-gradient(90deg, #f3fcfff5, #f3fcffb8); }
     .mode-grid { grid-template-columns: minmax(0, 1fr); }
     .mode-card { min-height: 215px; width: 100%; }
-}
 
+    .chapter-one-scene .simulation-monitor--classic .simulation-monitor__screen,
+    .ch2-scene .ch2-monitor .simulation-monitor__screen {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 0 !important;
+        overflow: auto !important;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+        scrollbar-width: thin;
+    }
+    .chapter-one-scene .simulation-monitor--classic .routeros,
+    .ch2-scene .ch2-monitor .routeros {
+        width: max(760px, 100%) !important;
+        min-width: 760px !important;
+        height: 640px !important;
+        min-height: 640px !important;
+    }
+    .chapter-one-scene .simulation-monitor--classic .routeros__body,
+    .ch2-scene .ch2-monitor .routeros__body { min-height: 0 !important; }
+    .ch2-scene .ch2-workbench .ch2-monitor { height: 100%; min-height: 0; }
+    .chapter-one-scene .lab-stage[data-stage="config"] .simulation-monitor--classic,
+    .chapter-one-scene .lab-stage[data-stage="winbox"] .simulation-monitor--classic { height: 100%; min-height: 0; }
+}
 @media (pointer: coarse) and (max-height: 599px) and (orientation: landscape) {
     .chapter-one-scene .chapter-navbar.lab-header { min-height: 45px; padding: 3px 7px; }
     .chapter-one-scene .chapter-navbar .lab-heading strong { font-size: 15px; }
@@ -149,33 +173,51 @@
     .adventure-intro p { font-size: 14px; }
 }
 
-/* Phones keep a landscape canvas even when the physical screen is portrait. */
-@media (pointer: coarse) and (max-width: 599px) and (orientation: portrait) {
-    html, body { width: 100%; height: 100%; overflow: hidden; }
-    .academy-scene { position: fixed !important; inset: 0 auto auto 100%; width: 100dvh !important; height: 100dvw !important; max-width: none; transform-origin: top left; transform: rotate(90deg) !important; }
-    .chapter-one-scene .lab-scroll { height: 100%; overflow: auto; padding: 5px; }
-    .chapter-one-scene .chapter-navbar.lab-header { min-height: 45px; padding: 3px 7px; }
-    .chapter-one-scene .lab-main { flex: 1; min-height: 0; overflow: hidden; margin-top: 5px; }
-    .chapter-one-scene .lab-layout, .chapter-one-scene .ch2-workspace, .ch5-scene .ch5-workspace, .practice-scene .practice-layout { display: grid; grid-template-columns: minmax(0, 1fr) 210px !important; grid-template-rows: minmax(0, 1fr) !important; flex: 1; height: 100%; min-height: 0; }
-    .chapter-one-scene .lab-board, .chapter-one-scene .ch2-workbench, .chapter-one-scene .ch5-workbench, .practice-host { height: 100%; min-height: 0; }
-    .chapter-one-scene .lab-guide, .chapter-one-scene .lab-layout.is-device-stage .lab-guide { height: 100%; min-height: 0; max-height: none; }
-    .chapter-one-scene .lab-guide .chapter-guide-scroll, .chapter-one-scene .lab-guide [data-guide-list] { max-height: none; min-height: 0; overflow-y: auto; }
-    .chapter-one-scene .lab-guide__header h2 { font-size: 17px; }
-    .chapter-one-scene .lab-footer { display: none; }
-    .chapter-one-scene.is-material-stage .lab-layout { display: flex; }
-    .chapter-one-scene.is-material-stage .lab-board { height: 100%; }
-    .chapter-one-scene .lab-board__header { padding: 7px 12px; }
-    .chapter-one-scene .lab-board__header h1 { font-size: 18px; }
-    .chapter-one-scene .lab-board__header p { display: none; }
-    .homepage-copy { top: 95px; width: 57%; }
-    .homepage-hero { min-height: 345px; }
-    .homepage-title { font-size: 34px; }
-    .mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .mode-card__title { font-size: 21px; }
-    .mode-card__description { font-size: 14px; }
-    .auth-stage { top: 65px; bottom: 10px; }
-    .auth-pane { inset: 3% 7%; overflow-y: auto; }
-    .welcome-scene .hero { width: min(90dvh, 620px); }
-    .information-dialog { width: min(540px, 88dvh); max-height: 90dvw; transform: translate(-50%, -50%) rotate(90deg); }
-    .information-dialog[open] { animation-name: dialog-reveal-rotated; }
+@media (max-width: 700px) and (orientation: portrait) {
+    .chapter-one-scene .lab-guide,
+    .chapter-one-scene .lab-layout.is-device-stage .lab-guide,
+    .ch2-scene .ch2-guide,
+    .practice-scene .practice-guide {
+        height: clamp(220px, 34dvh, 350px) !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+    .chapter-one-scene .lab-guide__steps,
+    .chapter-one-scene .lab-guide [data-guide-list],
+    .ch2-scene .ch2-guide ol { max-height: none !important; overflow: visible !important; }
+    .chapter-one-scene .lab-guide__header,
+    .ch2-scene .ch2-guide__title { padding-bottom: 6px; }
+    .chapter-one-scene .lab-guide__header h2,
+    .ch2-scene .ch2-guide__title h2 { font-size: 17px; }
+    .chapter-one-scene .lab-guide [data-guide-list] > .chapter-guide-step,
+    .chapter-one-scene .lab-guide .chapter-guide-branches > li,
+    .chapter-one-scene .lab-guide li,
+    .ch2-scene .ch2-guide li,
+    .practice-scene .practice-guide li { font-size: 12px; line-height: 1.35; }
+    .chapter-one-scene .lab-guide ol,
+    .ch2-scene .ch2-guide ol { gap: 7px; margin-block: 9px; }
+    .chapter-one-scene .lab-guide__feedback,
+    .ch2-scene .ch2-guide__feedback { font-size: 11px; }
+
+    .homepage-hero { height: 400px; min-height: 400px; }
+    .homepage-copy { top: 105px; left: 5%; width: 90%; text-align: center; }
+    .homepage-copy .hero-badge { max-width: 100%; justify-content: center; padding: 7px 12px; font-size: clamp(11px, 3.1vw, 14px); }
+    .homepage-copy .hero-badge .icon { width: 20px; height: 20px; flex: none; }
+    .homepage-title { margin-top: 15px; font-size: clamp(34px, 9vw, 44px); line-height: 1.08; white-space: normal; overflow-wrap: anywhere; }
+    .homepage-title__accent { font-size: inherit; }
+    .homepage-description { max-width: 33ch; margin: 13px auto 0; font-size: clamp(14px, 3.7vw, 17px); line-height: 1.45; }
+    .homepage-modes { margin-top: -10px; padding: 8px 14px 28px; }
+    .mode-grid { gap: 12px; }
+    .mode-card { min-height: 190px; }
+    .mode-card__copy { top: 15%; gap: 7px; }
+    .mode-card__title,
+    .mode-card--certification .mode-card__title { font-size: clamp(19px, 5.4vw, 26px); white-space: normal; }
+    .mode-card__description { font-size: clamp(12px, 3.4vw, 15px); }
+    .mode-card__progress-label,
+    .mode-card__status { font-size: 12px; }
+    .mode-card__hint { font-size: 11px; white-space: normal; }
 }

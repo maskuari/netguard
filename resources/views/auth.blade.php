@@ -7,8 +7,8 @@
         <meta name="description" content="Mulai petualangan belajar MikroTik bersama NetGuard Academy.">
         <title>{{ $mode === 'register' ? 'Register' : 'Login' }} — NetGuard Academy</title>
         <link rel="icon" type="image/png" href="{{ asset('images/logo/logo.png') }}">
-        <link rel="preload" as="image" href="{{ asset('images/background/home.png') }}" fetchpriority="high">
-        <link rel="preload" as="image" href="{{ asset('images/asset/netlogin.png') }}" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ asset('images/background/home.webp') }}" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ asset('images/asset/netlogin.webp') }}" fetchpriority="high">
         <link rel="stylesheet" href="{{ asset('css/welcome.css') }}?v={{ filemtime(public_path('css/welcome.css')) }}">
         <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ filemtime(public_path('css/auth.css')) }}">
         <link rel="stylesheet" href="{{ asset('css/page-transitions.css') }}?v={{ filemtime(public_path('css/page-transitions.css')) }}">
@@ -37,7 +37,7 @@
         </svg>
 
         <div class="academy-scene auth-scene" data-mode="{{ $mode }}" data-login-url="{{ route('login') }}" data-register-url="{{ route('register') }}">
-            <div class="classroom auth-background" aria-hidden="true"><img class="classroom__image" src="{{ asset('images/background/home.png') }}" alt="" fetchpriority="high" decoding="async"></div>
+            <div class="classroom auth-background" aria-hidden="true"><img class="classroom__image" src="{{ asset('images/background/home.webp') }}" alt="" fetchpriority="high" decoding="async"></div>
             <div class="auth-atmosphere" aria-hidden="true"></div>
 
             <a class="auth-home" href="{{ route('home') }}" data-page-link="welcome"><svg class="icon" aria-hidden="true"><use href="#auth-back"/></svg><span>Beranda</span></a>
@@ -45,7 +45,7 @@
             <main class="auth-stage" aria-label="Akun NetGuard Academy">
                 <div class="auth-brand">
                     <div class="auth-brand__motion">
-                        <img class="auth-brand__image" src="{{ asset('images/asset/netlogin.png') }}" alt="NetGuard Academy — MikroTik Mission. Belajar konfigurasi MikroTik melalui simulasi interaktif dan misi menantang. Routing, Firewall, Hotspot, VLAN dan QoS." fetchpriority="high" decoding="async" draggable="false">
+                        <img class="auth-brand__image" src="{{ asset('images/asset/netlogin.webp') }}" alt="NetGuard Academy — MikroTik Mission. Belajar konfigurasi MikroTik melalui simulasi interaktif dan misi menantang. Routing, Firewall, Hotspot, VLAN dan QoS." fetchpriority="high" decoding="async" draggable="false">
                     </div>
                 </div>
 
@@ -89,18 +89,19 @@
                                         <div class="auth-gender__choices">
                                             <label class="auth-gender__option">
                                                 <input type="radio" name="gender" value="pria" required @checked(old('gender') === 'pria')>
-                                                <span class="auth-gender__avatar" aria-hidden="true"><img src="{{ asset('images/asset/char/siswa/cowo/bicara_santai.png') }}" alt="" decoding="async"></span>
+                                                <span class="auth-gender__avatar" aria-hidden="true"><img src="{{ asset('images/asset/char/siswa/cowo/bicara_santai.webp') }}" alt="" decoding="async"></span>
                                                 <span>Pria</span>
                                                 <svg class="icon auth-gender__check" aria-hidden="true"><use href="#auth-check"/></svg>
                                             </label>
                                             <label class="auth-gender__option">
                                                 <input type="radio" name="gender" value="wanita" required @checked(old('gender') === 'wanita')>
-                                                <span class="auth-gender__avatar" aria-hidden="true"><img src="{{ asset('images/asset/char/siswa/cewe/bicara_santai.png') }}" alt="" decoding="async"></span>
+                                                <span class="auth-gender__avatar" aria-hidden="true"><img src="{{ asset('images/asset/char/siswa/cewe/bicara_santai.webp') }}" alt="" decoding="async"></span>
                                                 <span>Wanita</span>
                                                 <svg class="icon auth-gender__check" aria-hidden="true"><use href="#auth-check"/></svg>
                                             </label>
                                         </div>
                                     </fieldset>
+                                    <label class="auth-input" data-reveal><span class="visually-hidden">Token sekolah (opsional)</span><svg class="icon" aria-hidden="true"><use href="#auth-lock"/></svg><input name="school_token" type="text" placeholder="Token sekolah (opsional)" autocomplete="off" autocapitalize="characters" maxlength="64" value="{{ old('school_token') }}"></label>
                                     <div class="auth-input" data-reveal><label class="visually-hidden" for="register-password">Password, minimal 8 karakter</label><svg class="icon" aria-hidden="true"><use href="#auth-lock"/></svg><input id="register-password" name="password" type="password" placeholder="Password" autocomplete="new-password" required minlength="8"><button class="password-toggle" type="button" aria-label="Tampilkan password" aria-controls="register-password" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#auth-eye-off"/></svg></button></div>
                                     <div class="auth-input" data-reveal><label class="visually-hidden" for="register-confirmation">Konfirmasi password</label><svg class="icon" aria-hidden="true"><use href="#auth-lock"/></svg><input id="register-confirmation" name="password_confirmation" type="password" placeholder="Konfirmasi password" autocomplete="new-password" required minlength="8"><button class="password-toggle" type="button" aria-label="Tampilkan konfirmasi password" aria-controls="register-confirmation" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#auth-eye-off"/></svg></button></div>
                                 </div>

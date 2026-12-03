@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SchoolGroup;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -15,7 +16,7 @@ class AuthController extends Controller
     public function showLogin(): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route(Auth::user()->isAdmin() ? 'admin.dashboard' : 'homepage');
+            return redirect()->route($this->destinationRoute(Auth::user()));
         }
 
         return view('auth', ['mode' => 'login']);
@@ -24,7 +25,7 @@ class AuthController extends Controller
     public function showRegister(): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route(Auth::user()->isAdmin() ? 'admin.dashboard' : 'homepage');
+            return redirect()->route($this->destinationRoute(Auth::user()));
         }
 
         return view('auth', ['mode' => 'register']);
@@ -53,7 +54,7 @@ class AuthController extends Controller
     public function showAdminLogin(): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route(Auth::user()->isAdmin() ? 'admin.dashboard' : 'homepage');
+            return redirect()->route($this->destinationRoute(Auth::user()));
         }
 
         return view('admin-login');
@@ -88,8 +89,8 @@ class AuthController extends Controller
         $user->last_login_at = now();
         $user->save();
 
-        $destination = $user->isAdmin() ? 'admin' : 'homepage';
-        $destinationRoute = $user->isAdmin() ? 'admin.dashboard' : 'homepage';
+        $destinationRoute = $this->destinationRoute($user);
+        $destination = $user->isAdmin() ? 'admin' : ($user->isTeacher() ? 'teacher' : 'homepage');
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -98,7 +99,7 @@ class AuthController extends Controller
             ]);
         }
 
-        if ($user->isAdmin()) {
+        if ($user->isAdmin() || $user->isTeacher()) {
             $request->session()->forget('url.intended');
 
             return redirect()->route($destinationRoute);
@@ -120,6 +121,7 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'gender' => ['required', 'string', 'in:pria,wanita'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'school_token' => ['nullable', 'string', 'max:64'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Email wajib diisi.',
@@ -132,7 +134,15 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi password belum sama.',
         ]);
 
-        User::create($attributes);
+        $token = strtoupper(trim($attributes['school_token'] ?? ''));
+        $schoolGroup = $token === '' ? null : SchoolGroup::query()->where('token', $token)->first();
+
+        if ($token !== '' && ! $schoolGroup) {
+            throw ValidationException::withMessages(['school_token' => 'Token sekolah tidak ditemukan. Periksa kembali token dari guru.']);
+        }
+
+        unset($attributes['school_token']);
+        User::create([...$attributes, 'school_group_id' => $schoolGroup?->id]);
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -151,5 +161,10 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home');
+    }
+
+    private function destinationRoute(User $user): string
+    {
+        return $user->isAdmin() ? 'admin.dashboard' : ($user->isTeacher() ? 'teacher.dashboard' : 'homepage');
     }
 }

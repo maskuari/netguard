@@ -18,9 +18,10 @@
             </a>
             <p class="admin-section-label">WORKSPACE</p>
             <nav class="admin-nav">
-                <a class="admin-nav-link{{ request()->routeIs('admin.dashboard') ? ' is-active' : '' }}" href="{{ route('admin.dashboard') }}"><svg class="admin-icon"><use href="#admin-grid"/></svg>Dashboard</a>
+                <a class="admin-nav-link admin-nav-link--dashboard{{ request()->routeIs('admin.dashboard') ? ' is-active' : '' }}" href="{{ route('admin.dashboard') }}"><svg class="admin-icon"><use href="#admin-grid"/></svg>Dashboard</a>
                 <a class="admin-nav-link{{ request()->routeIs('admin.users.*') ? ' is-active' : '' }}" href="{{ route('admin.dashboard') }}#accounts"><svg class="admin-icon"><use href="#admin-users"/></svg>Kelola akun</a>
                 <a class="admin-nav-link" href="{{ route('admin.dashboard') }}#progress"><svg class="admin-icon"><use href="#admin-chart"/></svg>Progres &amp; nilai</a>
+                <a class="admin-nav-link" href="{{ route('admin.dashboard') }}#schools"><svg class="admin-icon"><use href="#admin-users"/></svg>Sekolah &amp; guru</a>
                 <a class="admin-nav-link" href="{{ route('admin.dashboard') }}#activity"><svg class="admin-icon"><use href="#admin-clock"/></svg>Riwayat aktivitas</a>
             </nav>
             <div class="admin-sidebar__footer">

@@ -61,3 +61,32 @@
 .sound-typing-toggle { min-height: 42px; margin-top: 10px; }
 
 .lab-settings__panel { max-height: calc(100dvh - 150px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.game-settings-dialog { width: min(640px, calc(100vw - 28px)); max-height: min(86vh, 780px); padding: 0; overflow: auto; border: 1px solid #b7d8f5; border-radius: 22px; color: #123253; background: #fff; box-shadow: 0 24px 80px #102b4c55; }
+.game-settings-dialog::backdrop { background: #071d38a8; backdrop-filter: blur(5px); }
+.game-settings-dialog__header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid #d9e7f4; background: #f5faff; }
+.game-settings-dialog__header span { color: #1674c7; font-size: 11px; font-weight: 800; letter-spacing: .14em; }
+.game-settings-dialog__header h2 { margin: 4px 0 0; color: #102b4c; font-size: clamp(22px, 4vw, 30px); }
+.game-settings-dialog__header button { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid #c7d8e8; border-radius: 50%; color: #284863; background: white; font-size: 24px; cursor: pointer; }
+.game-settings-dialog__body { padding: 12px 24px 22px; }
+.game-settings-dialog .music-settings { margin: 0; padding: 0; border: 0; }
+.game-settings-dialog .music-settings__heading { display: none; }
+.game-settings-reset { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #dce7f1; }
+.game-settings-reset strong { color: #773e32; font-size: 15px; }
+.game-settings-reset p { margin: 5px 0 0; color: #647a8f; font-size: 13px; line-height: 1.5; }
+.game-settings-reset button { flex: none; padding: 11px 16px; border: 1px solid #a44b3e; border-radius: 10px; color: #fff; background: #a94c3e; font: inherit; font-weight: 750; cursor: pointer; }
+.game-settings-reset button:hover { background: #903e34; }
+.game-settings-reset button:disabled { opacity: .6; cursor: wait; }
+.game-reset-confirm { width: min(430px, calc(100vw - 28px)); padding: 26px; border: 1px solid #b7d8f5; border-top: 5px solid #e5a92c; border-radius: 18px; color: #102b4c; background: #fffdf8; box-shadow: 0 25px 80px #071d3870; }
+.game-reset-confirm::backdrop { background: #071d38b8; backdrop-filter: blur(4px); }
+.game-reset-confirm__eyebrow { color: #94631b; font-size: 11px; font-weight: 900; letter-spacing: .12em; }
+.game-reset-confirm h2 { margin: 8px 0 10px; font-size: clamp(23px, 5vw, 29px); line-height: 1.15; }
+.game-reset-confirm p { margin: 0; color: #47617f; font-size: 14px; line-height: 1.5; }
+.game-reset-confirm .game-reset-confirm__error { margin-top: 14px; padding: 10px 12px; border: 1px solid #efb8ad; border-radius: 9px; color: #922e22; background: #fff1ee; }
+.game-reset-confirm__error[hidden] { display: none; }
+.game-reset-confirm__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.game-reset-confirm__actions button { min-height: 43px; padding: 9px 15px; border: 1px solid #b8cde0; border-radius: 10px; color: #15456e; background: #f1f7fc; font: inherit; font-weight: 800; cursor: pointer; }
+.game-reset-confirm__actions [data-reset-accept] { border-color: #a34235; color: #fff; background: #a94c3e; }
+.game-reset-confirm__actions button:focus-visible { outline: 3px solid #087cff; outline-offset: 2px; }
+.game-reset-confirm__actions button:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 440px) { .game-reset-confirm { padding: 20px; }.game-reset-confirm__actions { flex-direction: column-reverse; }.game-reset-confirm__actions button { width: 100%; } }
+@media (max-width: 540px) { .game-settings-dialog__header { padding: 16px; }.game-settings-dialog__body { padding: 10px 16px 16px; }.game-settings-reset { align-items: stretch; flex-direction: column; }.game-settings-reset button { width: 100%; } }

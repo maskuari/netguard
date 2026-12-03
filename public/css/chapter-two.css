@@ -1,7 +1,7 @@
 :root { font-family: 'Trebuchet MS', 'Segoe UI', Arial, sans-serif; color: #0b2351; background: #d4efff; }
 * { box-sizing: border-box; }
 .ch2-body { margin: 0; background: #cfeeff; }
-.ch2-shell { position: relative; display: flex; flex-direction: column; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: linear-gradient(180deg, #153b7a78, #d6efff9e), url('../images/background/ruanglab.png') center / cover no-repeat; }
+.ch2-shell { position: relative; display: flex; flex-direction: column; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: linear-gradient(180deg, #153b7a78, #d6efff9e), url('../images/background/ruanglab.webp') center / cover no-repeat; }
 .ch2-header { z-index: 5; display: flex; align-items: center; flex: none; gap: 14px; min-height: 91px; margin: 14px clamp(14px, 2vw, 32px) 0; padding: 10px 18px; border: 1px solid #b7dfff; border-radius: 25px; background: #f9fcfff2; box-shadow: 0 10px 30px #11376d2b; backdrop-filter: blur(16px); }
 .ch2-back { display: grid; place-items: center; flex: none; width: 47px; height: 47px; border: 1px solid #a6d8ff; border-radius: 13px; background: #e9f7ff; color: #006de9; font-size: 29px; font-weight: 900; text-decoration: none; }
 .ch2-back:hover { background: #d2efff; }

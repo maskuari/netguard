@@ -5,11 +5,19 @@
         <div><p class="admin-eyebrow">NETGUARD ACADEMY</p><h1>Dashboard pengelola</h1><p class="admin-page-description">Pantau perjalanan belajar dan kelola akun siswa di satu tempat.</p></div>
         <div class="admin-actions"><a class="admin-button admin-button--secondary" href="{{ route('admin.users.export', $filters) }}"><svg class="admin-icon"><use href="#admin-download"/></svg>Ekspor CSV</a><button class="admin-button admin-button--primary" type="button" data-open-dialog="admin-create-dialog" aria-haspopup="dialog"><svg class="admin-icon"><use href="#admin-plus"/></svg>Tambah akun</button></div>
     </div>
+    <nav class="admin-shortcuts" aria-label="Navigasi cepat dashboard">
+        <a href="#accounts" class="admin-shortcut"><span class="admin-shortcut__icon"><svg class="admin-icon"><use href="#admin-users"/></svg></span><span><strong>Kelola siswa</strong><small>Cari dan periksa akun</small></span><span class="admin-shortcut__arrow" aria-hidden="true">→</span></a>
+        <a href="#schools" class="admin-shortcut"><span class="admin-shortcut__icon"><svg class="admin-icon"><use href="#admin-shield"/></svg></span><span><strong>Sekolah &amp; guru</strong><small>Token dan akun guru</small></span><span class="admin-shortcut__arrow" aria-hidden="true">→</span></a>
+        <a href="#progress" class="admin-shortcut"><span class="admin-shortcut__icon"><svg class="admin-icon"><use href="#admin-chart"/></svg></span><span><strong>Progres belajar</strong><small>Chapter dan nilai</small></span><span class="admin-shortcut__arrow" aria-hidden="true">→</span></a>
+        <a href="#activity" class="admin-shortcut"><span class="admin-shortcut__icon"><svg class="admin-icon"><use href="#admin-clock"/></svg></span><span><strong>Aktivitas</strong><small>Perubahan terbaru</small></span><span class="admin-shortcut__arrow" aria-hidden="true">→</span></a>
+    </nav>
     <section class="admin-stats" aria-label="Ringkasan akun siswa">
         <article class="admin-stat"><span class="admin-stat__icon"><svg class="admin-icon"><use href="#admin-users"/></svg></span><span class="admin-stat__label">Total siswa</span><strong class="admin-stat__value">{{ number_format($stats['total']) }}</strong><span class="admin-stat__note">Akun terdaftar</span></article>
         <article class="admin-stat"><span class="admin-stat__icon"><svg class="admin-icon"><use href="#admin-shield"/></svg></span><span class="admin-stat__label">Akun aktif</span><strong class="admin-stat__value">{{ number_format($stats['active']) }}</strong><span class="admin-stat__note">Dapat mengakses pembelajaran</span></article>
         <article class="admin-stat"><span class="admin-stat__icon"><svg class="admin-icon"><use href="#admin-lock"/></svg></span><span class="admin-stat__label">Akun nonaktif</span><strong class="admin-stat__value">{{ number_format($stats['inactive']) }}</strong><span class="admin-stat__note">Akses dinonaktifkan</span></article>
         <article class="admin-stat"><span class="admin-stat__icon"><svg class="admin-icon"><use href="#admin-check"/></svg></span><span class="admin-stat__label">Adventure selesai</span><strong class="admin-stat__value">{{ number_format($stats['completed']) }}</strong><span class="admin-stat__note">Seluruh 5 chapter tuntas</span></article>
+        <article class="admin-stat"><span class="admin-stat__label">Certification selesai</span><strong class="admin-stat__value">{{ number_format($stats['certified']) }}</strong><span class="admin-stat__note">Tes akhir telah diselesaikan</span></article>
+        <article class="admin-stat"><span class="admin-stat__label">Akun guru</span><strong class="admin-stat__value">{{ number_format($stats['teachers']) }}</strong><span class="admin-stat__note">Memantau siswa per sekolah</span></article>
     </section>
     <section class="admin-card" id="accounts" aria-labelledby="accounts-title">
         <div class="admin-card__heading"><div><h2 id="accounts-title">Akun siswa</h2><p>Cari akun, periksa aktivitas, atau buka detail untuk mengubah data.</p></div><span class="admin-status">{{ $users->total() }} akun ditemukan</span></div>
@@ -21,22 +29,44 @@
             <div class="admin-actions"><button class="admin-button admin-button--primary" type="submit"><svg class="admin-icon"><use href="#admin-search"/></svg>Filter</button>@if (array_filter($filters))<a class="admin-button admin-button--ghost" href="{{ route('admin.dashboard') }}">Reset</a>@endif</div>
         </form>
         <div class="admin-table-wrap">
-            <table class="admin-table"><thead><tr><th scope="col">Akun</th><th scope="col">Status</th><th scope="col">Adventure</th><th scope="col">Nilai manual</th><th scope="col">Login terakhir</th><th scope="col"><span class="admin-help">Kelola</span></th></tr></thead><tbody>
+            <table class="admin-table"><thead><tr><th scope="col">Akun</th><th scope="col">Sekolah</th><th scope="col">Status</th><th scope="col">Adventure</th><th scope="col">Certification</th><th scope="col">Login terakhir</th><th scope="col"><span class="admin-help">Kelola</span></th></tr></thead><tbody>
                 @forelse ($users as $account)
                     <tr>
                         <td><div class="admin-account"><span class="admin-avatar"><img src="{{ asset($account->profileAvatarPath()) }}" alt="" loading="lazy" decoding="async"></span><div><a class="admin-account__name" href="{{ route('admin.users.show', $account) }}">{{ $account->name }}</a><span class="admin-account__email">{{ $account->email }}</span></div></div></td>
+                        <td>{{ $account->schoolGroup?->name ?? 'Tanpa sekolah' }}</td>
                         <td><span class="admin-status {{ $account->is_active ? 'is-active' : 'is-inactive' }}">{{ $account->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
                         <td><div class="admin-progress"><progress value="{{ $account->adventureProgressPercentage() }}" max="100" aria-label="Progres Adventure {{ $account->name }}"></progress><span>{{ $account->completedAdventureChapters() }}/5 chapter <strong>{{ $account->adventureProgressPercentage() }}%</strong></span></div></td>
-                        <td><div class="admin-score"><span>Practice <strong>{{ $account->practice_score ?? '—' }}</strong></span><span>Sertifikasi <strong>{{ $account->certification_score ?? '—' }}</strong></span></div></td>
+                        <td><span class="admin-status {{ $account->isCertificationCompleted() ? 'is-active' : 'is-inactive' }}">{{ $account->isCertificationCompleted() ? 'Sudah' : 'Belum' }}</span></td>
                         <td>{{ $account->last_login_at?->locale('id')->diffForHumans() ?? 'Belum login' }}</td>
                         <td><a class="admin-button admin-button--secondary admin-button--small" href="{{ route('admin.users.show', $account) }}"><svg class="admin-icon"><use href="#admin-edit"/></svg>Detail</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="6"><div class="admin-empty"><svg class="admin-icon"><use href="#admin-users"/></svg><strong>Belum ada akun yang cocok.</strong><span>Ubah filter atau tambahkan akun siswa baru.</span></div></td></tr>
+                    <tr><td colspan="7"><div class="admin-empty"><svg class="admin-icon"><use href="#admin-users"/></svg><strong>Belum ada akun yang cocok.</strong><span>Ubah filter atau tambahkan akun siswa baru.</span></div></td></tr>
                 @endforelse
             </tbody></table>
         </div>
         <div class="admin-pagination"><span>{{ $users->firstItem() ?? 0 }}–{{ $users->lastItem() ?? 0 }} dari {{ $users->total() }} akun</span><div class="admin-actions">@if ($users->previousPageUrl())<a class="admin-button admin-button--secondary admin-button--small" href="{{ $users->previousPageUrl() }}">Sebelumnya</a>@endif<span>Halaman {{ $users->currentPage() }} / {{ $users->lastPage() }}</span>@if ($users->nextPageUrl())<a class="admin-button admin-button--secondary admin-button--small" href="{{ $users->nextPageUrl() }}">Berikutnya</a>@endif</div></div>
+    </section>
+    <section class="admin-card" id="schools" aria-labelledby="schools-title">
+        <div class="admin-card__heading"><div><h2 id="schools-title">Sekolah dan guru</h2><p>Token sekolah bersifat opsional saat siswa mendaftar.</p></div></div>
+        <div class="admin-summary-grid">
+            <div><h3>Token sekolah</h3><form action="{{ route('admin.schools.store') }}" method="post" class="admin-form-grid">@csrf
+                <label class="admin-field">Nama sekolah<input name="name" required maxlength="255" placeholder="SMKN 1 Amuntai"></label>
+                <label class="admin-field">Token pendaftaran<input name="token" required maxlength="64" pattern="[A-Za-z0-9_-]+" placeholder="SMKN1-AMUNTAI"></label>
+                <button class="admin-button admin-button--primary" type="submit">Buat token sekolah</button>
+            </form>
+            <div class="admin-school-list">@forelse ($schoolGroups as $group)<p><strong>{{ $group->name }}</strong><code>{{ $group->token }}</code><span>{{ $group->student_count }} siswa</span></p>@empty<p>Belum ada token sekolah.</p>@endforelse</div></div>
+            <div><h3>Tambah akun guru</h3><form action="{{ route('admin.teachers.store') }}" method="post" class="admin-form-grid">@csrf
+                <label class="admin-field">Nama guru<input name="name" required maxlength="255"></label>
+                <label class="admin-field">Email guru<input name="email" type="email" required maxlength="255"></label>
+                <label class="admin-field">Sekolah<select name="school_group_id" required><option value="">Pilih sekolah</option>@foreach ($schoolGroups as $group)<option value="{{ $group->id }}">{{ $group->name }}</option>@endforeach</select></label>
+                <label class="admin-field">Jenis kelamin<select name="gender" required><option value="pria">Pria</option><option value="wanita">Wanita</option></select></label>
+                <label class="admin-field">Password<input name="password" type="password" required minlength="8"></label>
+                <label class="admin-field">Ulangi password<input name="password_confirmation" type="password" required minlength="8"></label>
+                <button class="admin-button admin-button--primary" type="submit">Buat akun guru</button>
+            </form>
+            <div class="admin-school-list">@forelse ($teachers as $teacher)<p><strong>{{ $teacher->name }}</strong><span>{{ $teacher->schoolGroup?->name ?? 'Tanpa sekolah' }}</span></p>@empty<p>Belum ada akun guru.</p>@endforelse</div></div>
+        </div>
     </section>
     <div class="admin-summary-grid">
         <section class="admin-card" id="progress" aria-labelledby="progress-title">
@@ -67,6 +97,7 @@
                 <label class="admin-field admin-field--wide">Email<input type="email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email"></label>
                 <label class="admin-field">Jenis kelamin<select name="gender" required><option value="">Pilih jenis kelamin</option><option value="pria" @selected(old('gender') === 'pria')>Pria</option><option value="wanita" @selected(old('gender') === 'wanita')>Wanita</option></select></label>
                 <label class="admin-field">Status akun<select name="is_active"><option value="1" @selected(old('is_active', '1') === '1')>Aktif</option><option value="0" @selected(old('is_active') === '0')>Nonaktif</option></select></label>
+                <label class="admin-field admin-field--wide">Sekolah (opsional)<select name="school_group_id"><option value="">Tanpa sekolah</option>@foreach ($schoolGroups as $group)<option value="{{ $group->id }}" @selected(old('school_group_id') == $group->id)>{{ $group->name }}</option>@endforeach</select></label>
                 <label class="admin-field">Password<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
                 <label class="admin-field">Ulangi password<input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password"></label>
             </div>

@@ -5,7 +5,7 @@
         [
             'number' => '01',
             'image' => 'chapter-island-01.webp',
-            'detail_image' => 'adventure-chapter-01-cartoon.png',
+            'detail_image' => 'adventure-chapter-01-cartoon.webp',
             'short' => 'Perangkat & Router',
             'title' => 'Perangkat dan Konfigurasi Awal Router',
             'summary' => 'Mulai dari alat, kabel, dan koneksi pertama.',
@@ -19,7 +19,7 @@
         [
             'number' => '02',
             'image' => 'chapter-island-02.webp',
-            'detail_image' => 'adventure-chapter-02-cartoon.png',
+            'detail_image' => 'adventure-chapter-02-cartoon.webp',
             'short' => 'IP, VLAN & DHCP',
             'title' => 'Pengalamatan IP, VLAN dan DHCP',
             'summary' => 'Bagi jaringan dan sambungkan setiap klien.',
@@ -33,7 +33,7 @@
         [
             'number' => '03',
             'image' => 'chapter-island-03.webp',
-            'detail_image' => 'adventure-chapter-03-cartoon.png',
+            'detail_image' => 'adventure-chapter-03-cartoon.webp',
             'short' => 'Akses Internet',
             'title' => 'Akses Internet melalui Router',
             'summary' => 'Buka jalur dari jaringan lokal ke internet.',
@@ -47,7 +47,7 @@
         [
             'number' => '04',
             'image' => 'chapter-island-04.webp',
-            'detail_image' => 'adventure-chapter-04-cartoon.png',
+            'detail_image' => 'adventure-chapter-04-cartoon.webp',
             'short' => 'WiFi & HotSpot',
             'title' => 'WiFi, HotSpot dan Pengelolaan Pengguna',
             'summary' => 'Sediakan akses nirkabel yang terkelola.',
@@ -61,7 +61,7 @@
         [
             'number' => '05',
             'image' => 'chapter-island-05.webp',
-            'detail_image' => 'adventure-chapter-05-cartoon.png',
+            'detail_image' => 'adventure-chapter-05-cartoon.webp',
             'short' => 'VLAN Switch',
             'title' => 'VLAN Switch dan Integrasi Jaringan',
             'summary' => 'Satukan semua bagian jaringan sekolah.',
@@ -84,7 +84,7 @@
         <meta name="description" content="Pilih satu dari lima chapter Adventure Mode NetGuard Academy.">
         <title>Adventure Mode — NetGuard Academy</title>
         <link rel="icon" type="image/png" href="{{ asset('images/logo/logo.png') }}">
-        <link rel="preload" as="image" href="{{ asset('images/background/home.png') }}" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ asset('images/background/home.webp') }}" fetchpriority="high">
         <link rel="stylesheet" href="{{ asset('css/welcome.css') }}?v={{ filemtime(public_path('css/welcome.css')) }}">
         <link rel="stylesheet" href="{{ asset('css/academy-navbar.css') }}?v={{ filemtime(public_path('css/academy-navbar.css')) }}">
         <link rel="stylesheet" href="{{ asset('css/adventure.css') }}?v={{ filemtime(public_path('css/adventure.css')) }}">
@@ -119,7 +119,7 @@
 
         <div class="academy-scene adventure-scene">
             <div class="classroom adventure-background" aria-hidden="true">
-                <img class="classroom__image" src="{{ asset('images/background/home.png') }}" alt="" fetchpriority="high" decoding="async">
+                <img class="classroom__image" src="{{ asset('images/background/home.webp') }}" alt="" fetchpriority="high" decoding="async">
             </div>
             @include('game-navbar', ['page' => 'adventure'])
 
@@ -195,7 +195,6 @@
                     </aside>
                 </section>
                 <div class="chapter-dots" aria-label="Navigasi chapter">@foreach ($chapters as $chapter)<button class="chapter-dot{{ $loop->first ? ' is-selected' : '' }}" type="button" data-chapter-dot="{{ $chapter['number'] }}" aria-label="Pilih Chapter {{ $chapter['number'] }}" aria-current="{{ $loop->first ? 'true' : 'false' }}"></button>@endforeach</div>
-                <button class="chapter-reset" type="button" data-reset-chapter-one data-reset-url="{{ route('chapter.one.reset') }}" data-progress-key="netguard.chapter-one.v1.{{ $user->id }}">Reset Progres</button>
                 <span class="adventure-watermark">NetGuard Academy · MikroTik Mission · © {{ date('Y') }}</span>
             </main>
             <div class="adventure-loading" role="status" aria-live="polite" hidden><img src="{{ asset('images/asset/netguard_mikrotik_infinity_loader.svg') }}" alt="" width="320" height="320"><span>Keluar dari akun...</span></div>

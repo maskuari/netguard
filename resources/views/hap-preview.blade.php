@@ -6,7 +6,7 @@
         <meta name="theme-color" content="#061b45">
         <title>Uji Putar MikroTik hAP — NetGuard Academy</title>
         <link rel="icon" type="image/png" href="{{ asset('images/logo/logo.png') }}">
-        <link rel="preload" as="image" href="{{ asset('images/asset/alat/hap16frame.png') }}">
+        <link rel="preload" as="image" href="{{ asset('images/asset/alat/hap16frame.webp') }}">
         <link rel="stylesheet" href="{{ asset('css/hap-preview.css') }}?v={{ filemtime(public_path('css/hap-preview.css')) }}">
         <script src="{{ asset('js/hap-preview.js') }}?v={{ filemtime(public_path('js/hap-preview.js')) }}" defer></script>
     </head>
@@ -33,7 +33,7 @@
                         <div><strong>360°</strong><span>Satu putaran</span></div>
                         <div><strong>4 × 4</strong><span>Grid gambar</span></div>
                     </div>
-                    <p class="asset-note">Sumber gambar: <code>asset/alat/hap16frame.png</code></p>
+                    <p class="asset-note">Sumber gambar: <code>asset/alat/hap16frame.webp</code></p>
                 </div>
 
                 <div class="viewer" id="hap-viewer">
@@ -41,7 +41,7 @@
                     <div class="viewer-stage">
                         <div class="viewer-orbit viewer-orbit--outer" aria-hidden="true"></div>
                         <div class="viewer-orbit viewer-orbit--inner" aria-hidden="true"></div>
-                        <canvas id="hap-canvas" width="900" height="650" tabindex="0" role="img" aria-label="MikroTik hAP, geser ke kiri atau kanan untuk memutar perangkat" data-sprite="{{ asset('images/asset/alat/hap16frame.png') }}"></canvas>
+                        <canvas id="hap-canvas" width="900" height="650" tabindex="0" role="img" aria-label="MikroTik hAP, geser ke kiri atau kanan untuk memutar perangkat" data-sprite="{{ asset('images/asset/alat/hap16frame.webp') }}"></canvas>
                         <span class="drag-hint" aria-hidden="true"><span>↔</span> Geser untuk memutar</span>
                         <p class="viewer-status" id="viewer-status" role="status">Menyiapkan gambar perangkat…</p>
                     </div>

@@ -74,38 +74,6 @@
         });
     });
 
-    const chapterOneResetButton = document.querySelector('[data-reset-chapter-one]');
-    chapterOneResetButton.addEventListener('click', async () => {
-        const confirmed = window.confirm('Reset semua progres Adventure Mode? Chapter yang sudah tercatat selesai akan kembali terkunci dan Chapter 1 dimulai dari adegan pembuka.');
-        if (!confirmed) return;
-        chapterOneResetButton.disabled = true;
-        chapterOneResetButton.textContent = 'Mereset progres…';
-        try {
-            const response = await fetch(chapterOneResetButton.dataset.resetUrl, {
-                method: 'POST',
-                headers: {
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                },
-                credentials: 'same-origin',
-            });
-            if (!response.ok) throw new Error('Reset gagal.');
-            try {
-                const userId = chapterOneResetButton.dataset.progressKey.split('.').at(-1);
-                const chapterProgressKeys = Array.from({ length: window.localStorage.length }, (_, index) => window.localStorage.key(index))
-                    .filter((key) => key?.startsWith('netguard.chapter-') && key.endsWith(`.${userId}`));
-                chapterProgressKeys.forEach((key) => window.localStorage.removeItem(key));
-            } catch {
-                // Server progress is already reset; browser drafts are best-effort cleanup.
-            }
-            window.location.reload();
-        } catch {
-            chapterOneResetButton.disabled = false;
-            chapterOneResetButton.textContent = 'Reset Progres';
-            window.alert('Progres belum dapat direset. Periksa koneksi lalu coba lagi.');
-        }
-    });
-
     document.querySelectorAll('[data-start-chapter]').forEach((trigger) => {
         trigger.addEventListener('click', () => {
             openDialog(`Ringkasan Chapter ${trigger.dataset.startChapter}`, 'Chapter ini sudah terbuka. Baca materi, topik, dan target belajarnya pada panel ini. Simulasi interaktif tiap chapter akan dilanjutkan bertahap.');

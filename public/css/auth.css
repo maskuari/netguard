@@ -194,7 +194,7 @@
 .auth-form--register .register-fields {
     position: static;
     display: grid;
-    grid-template-rows: repeat(2, minmax(40px, 1fr)) minmax(64px, 1.4fr) repeat(2, minmax(40px, 1fr));
+    grid-template-rows: repeat(2, minmax(40px, 1fr)) minmax(64px, 1.4fr) repeat(3, minmax(40px, 1fr));
     gap: 1.6cqh;
     height: 100%;
 }

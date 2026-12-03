@@ -1,5 +1,5 @@
 .ch2-scene { color: #0c2555; }
-.ch2-scene::before { background: linear-gradient(180deg,#0a275588,#d9efffca 85%),url('../images/background/ruanglab.png') center/cover no-repeat; }
+.ch2-scene::before { background: linear-gradient(180deg,#0a275588,#d9efffca 85%),url('../images/background/ruanglab.webp') center/cover no-repeat; }
 .ch2-scene .lab-back { text-decoration: none; }
 .ch2-scene .lab-main { width: min(100%,1820px); margin-top: 13px; }
 .ch2-workspace { display: grid; grid-template-columns: minmax(0,1fr) clamp(300px,22vw,360px); align-items: start; gap: 14px; }

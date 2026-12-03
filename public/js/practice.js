@@ -648,7 +648,7 @@
         physical.replaceChildren(certificationTabs());
         const heading = element('header'); heading.append(element('h2', '', activeDevice === 'hap' ? 'Router hAP' : 'Switch hEX'), element('p', '', 'Pilih kabel lalu klik port tujuan. Klik kabel yang terpasang untuk melepasnya. Ujung kabel PC yang sama dipindah untuk konfigurasi dan pengujian.')); physical.append(heading);
         const layout = element('div', 'ch5-cabling-layout'), device = element('div', 'ch5-hex-device'), image = element('img'), actions = element('div', 'ch5-cabling-actions');
-        const hex = activeDevice === 'hex'; image.src = assets + '/asset/alat/' + (hex ? 'hex-lite-front-v2.png' : 'mkrotikhapport.png'); image.alt = hex ? 'MikroTik hEX lite' : 'MikroTik hAP lite'; image.draggable = false; device.append(image);
+        const hex = activeDevice === 'hex'; image.src = assets + '/asset/alat/' + (hex ? 'hex-lite-front-v2.webp' : 'mkrotikhapport.webp'); image.alt = hex ? 'MikroTik hEX lite' : 'MikroTik hAP lite'; image.draggable = false; device.append(image);
         const wired = (port) => (sharedPhysical.pcDevice === activeDevice && sharedPhysical.pcPort === port) || (hex ? sharedPhysical.hexUplink === port : Object.entries(sharedPhysical.connections).some(([key, value]) => key !== 'pc' && value === port));
         const setPort = (port) => {
             if (!selectedCable && !wired(port)) return;
@@ -688,7 +688,7 @@
         workbench.classList.toggle('is-connected', Boolean(sharedPhysical.pcLan));
         workbench.classList.toggle('is-cable-selected', selectedPcLanCable);
         computer.append(element('span', 'pc-lan-computer__label', 'BAGIAN BELAKANG PC'));
-        image.src = assets + '/asset/alat/pc-rear-lan.png'; image.alt = 'Bagian belakang komputer dengan soket LAN RJ45'; image.draggable = false;
+        image.src = assets + '/asset/alat/pc-rear-lan.webp'; image.alt = 'Bagian belakang komputer dengan soket LAN RJ45'; image.draggable = false;
         const connect = () => {
             if (sharedPhysical.pcLan) { change(() => { sharedPhysical.pcLan = false; }); selectedPcLanCable = false; renderPhysical(); return; }
             if (!selectedPcLanCable) { notice('Pilih dulu ujung kabel RJ45, lalu klik port LAN PC.'); return; }
@@ -717,7 +717,7 @@
         title.append(element('span', '', 'KABEL STRAIGHT · T568B'), element('h2', '', 'Pasang inti kabel — Ujung ' + certificationWireEnd.toUpperCase()), element('p', '', 'Ketuk warna atau seret ke pin pada konektor RJ45.'));
         heading.append(title, element('span', 'wiring-heading__badge', sharedPhysical.wires[certificationWireEnd].filter(Boolean).length + ' / 8')); physical.append(heading);
         const station = element('div', 'wiring-station'), art = element('div', 'wiring-station__art'), image = element('img'), slots = element('div', 'wire-slots'), controls = element('div', 'wiring-station__controls');
-        image.src = assets + '/asset/alat/rj45-wiring-board-cartoon.png'; image.alt = 'Konektor RJ45 dengan delapan ruang pin'; image.draggable = false; art.append(image, slots, element('span', 'wiring-station__art-label', 'RJ45 · 8 PIN'));
+        image.src = assets + '/asset/alat/rj45-wiring-board-cartoon.webp'; image.alt = 'Konektor RJ45 dengan delapan ruang pin'; image.draggable = false; art.append(image, slots, element('span', 'wiring-station__art-label', 'RJ45 · 8 PIN'));
         const ends = element('div', 'certification-physical-tabs');
         for (const end of ['a', 'b']) ends.append(button('Ujung ' + end.toUpperCase(), () => { certificationWireEnd = end; renderPhysical(); }, end === certificationWireEnd ? 'is-active' : ''));
         controls.append(ends, element('h3', '', 'Pilih inti kabel'));
@@ -756,7 +756,7 @@
     const renderCertificationTester = () => {
         physical.replaceChildren(certificationTabs());
         const layout = element('div', 'tester-layout'), bench = element('div', 'tester-bench'), devices = element('div', 'tester-bench__devices'), image = element('img'), instructions = element('div', 'tester-instructions');
-        image.src = assets + '/asset/alat/lab-tester-real.png'; image.alt = 'LAN tester MAIN dan REMOTE'; image.draggable = false; devices.append(image);
+        image.src = assets + '/asset/alat/lab-tester-real.webp'; image.alt = 'LAN tester MAIN dan REMOTE'; image.draggable = false; devices.append(image);
         const connections = sharedPhysical.testerConnections || (sharedPhysical.tested ? { main: true, remote: true } : {});
         const cableEnds = element('div', 'tester-cable-ends');
         const order = ['putih-oranye', 'oranye', 'putih-hijau', 'biru', 'putih-biru', 'hijau', 'putih-cokelat', 'cokelat'];
@@ -775,7 +775,7 @@
             const port = button('', () => { if (connections[side] || selectedTesterEnd) connect(selectedTesterEnd || side, side); }, 'tester-port tester-port--' + side);
             port.setAttribute('aria-label', 'Port ' + side.toUpperCase()); port.classList.toggle('is-connected', Boolean(connections[side])); port.append(element('span', '', connections[side] ? 'TERPASANG' : 'UJUNG ' + end));
             port.addEventListener('dragover', (event) => event.preventDefault()); port.addEventListener('drop', (event) => { event.preventDefault(); connect(event.dataTransfer.getData('text/plain'), side); });
-            const connector = button('', () => { selectedTesterEnd = side; renderPhysical(); }, 'tester-cable-end'), plug = element('img'); plug.src = assets + '/asset/alat/rj45-single-hd.png'; plug.alt = ''; connector.append(plug, element('span', '', 'UJUNG ' + end)); connector.draggable = true; connector.disabled = Boolean(connections[side]); connector.classList.toggle('is-selected', selectedTesterEnd === side); connector.classList.toggle('is-connected', Boolean(connections[side])); connector.setAttribute('aria-label', 'Ujung ' + end + ' ke tester');
+            const connector = button('', () => { selectedTesterEnd = side; renderPhysical(); }, 'tester-cable-end'), plug = element('img'); plug.src = assets + '/asset/alat/rj45-single-hd.webp'; plug.alt = ''; connector.append(plug, element('span', '', 'UJUNG ' + end)); connector.draggable = true; connector.disabled = Boolean(connections[side]); connector.classList.toggle('is-selected', selectedTesterEnd === side); connector.classList.toggle('is-connected', Boolean(connections[side])); connector.setAttribute('aria-label', 'Ujung ' + end + ' ke tester');
             connector.addEventListener('dragstart', (event) => event.dataTransfer.setData('text/plain', side)); cableEnds.append(connector);
             if (connections[side]) devices.append(element('span', 'tester-inserted tester-inserted--' + side + ' is-visible', end));
             devices.append(hardware, port);
@@ -826,7 +826,7 @@
         }
         const layout = element('div', 'ch5-cabling-layout'), device = element('div', 'ch5-hex-device'), image = element('img'), actions = element('div', 'ch5-cabling-actions');
         const switchTest = scenario.type === 'switch-test', hex = switchTest || engine.state.device === 'hEX lite';
-        image.src = assets + '/asset/alat/' + (hex ? 'hex-lite-front-v2.png' : 'mkrotikhapport.png'); image.alt = hex ? 'MikroTik hEX lite' : 'MikroTik hAP lite'; image.draggable = false; device.append(image);
+        image.src = assets + '/asset/alat/' + (hex ? 'hex-lite-front-v2.webp' : 'mkrotikhapport.webp'); image.alt = hex ? 'MikroTik hEX lite' : 'MikroTik hAP lite'; image.draggable = false; device.append(image);
         const setPort = (port) => {
             if (switchTest) {
                 if (port === 'ether1') return;
@@ -938,7 +938,7 @@
         document.querySelector('[data-briefing-heading]').textContent = scene.heading;
         document.querySelector('[data-briefing-count]').textContent = (briefingIndex + 1) + ' / ' + briefingScenes.length + ' · KLIK DI MANA SAJA UNTUK ' + (briefingIndex === briefingScenes.length - 1 ? 'MULAI PRAKTIK' : 'LANJUT');
         document.querySelector('[data-case-previous]').disabled = briefingIndex === 0;
-        document.querySelector('[data-briefing-teacher-image]').src = caseDialog.dataset.teacherBase + '/' + scene.pose + '.png';
+        document.querySelector('[data-briefing-teacher-image]').src = caseDialog.dataset.teacherBase + '/' + scene.pose + '.webp';
         const card = document.querySelector('[data-case-start]'); card.scrollTop = 0;
         briefingText.textContent = ''; briefingText.classList.add('is-typing');
         let position = 0;

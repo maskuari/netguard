@@ -35,7 +35,7 @@
         @include('chapter-step-back')
         <div class="prologue-title" aria-hidden="true"><span>NETGUARD ACADEMY</span><b>CHAPTER 05 <i>·</i> VLAN SWITCH</b></div>
         <div class="chapter-prologue__synopsis">
-            <div class="chapter-prologue__character"><span class="chapter-prologue__character-glow"></span><img data-ch5-prologue-avatar src="{{ asset($teacherPath.'menugaskan.png') }}" alt="Pak Amat, guru TKJ" decoding="async"><span class="chapter-prologue__character-name">PAK AMAT <i>·</i> GURU TKJ</span></div>
+            <div class="chapter-prologue__character"><span class="chapter-prologue__character-glow"></span><img data-ch5-prologue-avatar src="{{ asset($teacherPath.'menugaskan.webp') }}" alt="Pak Amat, guru TKJ" decoding="async"><span class="chapter-prologue__character-name">PAK AMAT <i>·</i> GURU TKJ</span></div>
             <div class="chapter-prologue__story" data-ch5-prologue-story>
                 <span class="chapter-prologue__eyebrow"><i></i><b data-ch5-prologue-kicker>PROLOG · 01</b></span>
                 <h1 id="ch5-prologue-title" data-ch5-prologue-title>Jaringan siswa dan guru harus terpisah</h1>
@@ -47,7 +47,7 @@
     </section>
     <section class="ch2-dialogue-overlay" data-ch5-dialogue hidden role="dialog" aria-modal="true" aria-labelledby="ch5-dialogue-speaker">
         @include('chapter-step-back')
-        <img class="ch2-dialogue-overlay__teacher" src="{{ asset($teacherPath.'ngasih_arahan.png') }}" alt="Pak Amat, guru TKJ" decoding="async">
+        <img class="ch2-dialogue-overlay__teacher" src="{{ asset($teacherPath.'ngasih_arahan.webp') }}" alt="Pak Amat, guru TKJ" decoding="async">
         <div class="ch2-dialogue-overlay__card" data-ch5-dialogue-next role="button" tabindex="0" aria-label="Lanjutkan dialog Pak Amat">
             <div class="ch2-dialogue-overlay__content"><span id="ch5-dialogue-speaker">PAK AMAT · GURU TKJ</span><p data-ch5-dialogue-text></p><small data-ch5-dialogue-count>KLIK DI MANA SAJA UNTUK LANJUT</small></div>
         </div>

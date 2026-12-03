@@ -59,8 +59,7 @@
 .chapter-home-link { text-decoration: none; }
 .chapter-home-link:focus-visible { outline: 3px solid #76baff; outline-offset: 3px; }
 .chapter-one-scene .chapter-navbar .lab-save-progress__label { display: inline; font-size: 12px; }
-.chapter-one-scene .chapter-navbar .lab-settings { display: block; flex: none; }
-.chapter-one-scene .chapter-navbar .lab-settings summary { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0; border: 1px solid #a9d7ff; border-radius: 11px; color: #006bed; background: #edf8ff; }
+.chapter-one-scene .chapter-navbar .lab-settings-trigger { display: flex; flex: none; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0; border: 1px solid #a9d7ff; border-radius: 11px; color: #006bed; background: #edf8ff; cursor: pointer; }
 .chapter-one-scene .chapter-navbar .lab-avatar { flex: none; width: 49px; height: 49px; }
 .chapter-overlay-navigation { position: absolute; z-index: 3000; top: 18px; right: 22px; display: flex; align-items: center; gap: 8px; }
 .chapter-overlay-navigation .chapter-step-back { box-shadow: 0 4px 16px #001a4533; }
@@ -82,15 +81,15 @@
     .chapter-one-scene .chapter-navbar .lab-hud strong { font-size: 15px; }
     .chapter-one-scene .chapter-navbar .lab-back { width: 36px; min-width: 36px; height: 38px; border-radius: 9px; }
     .chapter-step-back, .chapter-one-scene .chapter-navbar .lab-save-progress { min-height: 38px; padding: 7px 8px; }
-    .chapter-one-scene .chapter-navbar .lab-settings summary { width: 36px; height: 38px; }
+    .chapter-one-scene .chapter-navbar .lab-settings-trigger { width: 36px; height: 38px; }
     .chapter-one-scene .chapter-navbar .lab-avatar { width: 36px; height: 36px; }
     .chapter-overlay-navigation { top: 10px; right: 12px; }
 }
 @media (max-width: 420px) { .chapter-one-scene .chapter-navbar .lab-avatar { display: none; }.chapter-one-scene .chapter-navbar .lab-heading strong { font-size: 14px; } }
-.chapter-one-scene .chapter-navbar :is(.lab-back, .chapter-missions-button, .chapter-step-back, .lab-save-progress, .lab-settings summary, .device-fullscreen) { box-sizing: border-box; height: var(--navbar-control-height); min-height: var(--navbar-control-height); border-color: #0065cf; color: #fff; background: linear-gradient(180deg, #1287f5, #066bdf); box-shadow: 0 3px 8px #086bd42b, inset 0 1px 0 #ffffff30; transition: background .15s ease, box-shadow .15s ease; }
-.chapter-one-scene .chapter-navbar :is(.lab-back, .lab-settings summary) { width: var(--navbar-control-height); min-width: var(--navbar-control-height); }
-.chapter-one-scene .chapter-navbar :is(.lab-back, .chapter-missions-button, .chapter-step-back, .lab-save-progress, .lab-settings summary, .device-fullscreen):hover:not(:disabled) { background: linear-gradient(180deg, #0875dc, #055abe); box-shadow: 0 4px 10px #086bd440; }
-.chapter-one-scene .chapter-navbar :is(.lab-back, .chapter-missions-button, .chapter-step-back, .lab-save-progress, .lab-settings summary, .device-fullscreen):focus-visible { outline: 3px solid #76baff; outline-offset: 3px; }
+.chapter-one-scene .chapter-navbar :is(.lab-back, .chapter-missions-button, .chapter-step-back, .lab-save-progress, .lab-settings-trigger, .device-fullscreen) { box-sizing: border-box; height: var(--navbar-control-height); min-height: var(--navbar-control-height); border-color: #0065cf; color: #fff; background: linear-gradient(180deg, #1287f5, #066bdf); box-shadow: 0 3px 8px #086bd42b, inset 0 1px 0 #ffffff30; transition: background .15s ease, box-shadow .15s ease; }
+.chapter-one-scene .chapter-navbar :is(.lab-back, .lab-settings-trigger) { width: var(--navbar-control-height); min-width: var(--navbar-control-height); }
+.chapter-one-scene .chapter-navbar :is(.lab-back, .chapter-missions-button, .chapter-step-back, .lab-save-progress, .lab-settings-trigger, .device-fullscreen):hover:not(:disabled) { background: linear-gradient(180deg, #0875dc, #055abe); box-shadow: 0 4px 10px #086bd440; }
+.chapter-one-scene .chapter-navbar :is(.lab-back, .chapter-missions-button, .chapter-step-back, .lab-save-progress, .lab-settings-trigger, .device-fullscreen):focus-visible { outline: 3px solid #76baff; outline-offset: 3px; }
 .chapter-one-scene .chapter-navbar :is(.chapter-step-back, .lab-save-progress):disabled { border-color: #c0cedd; color: #6b7d91; background: #e1e8f0; box-shadow: none; opacity: 1; }
 @media (pointer: coarse) and (max-height: 599px) and (orientation: landscape) { .chapter-one-scene .chapter-navbar.lab-header { --navbar-control-height: 33px; } }
 @media (pointer: coarse) and (max-width: 599px) and (orientation: portrait) { .chapter-one-scene .chapter-navbar.lab-header { --navbar-control-height: 33px; } }

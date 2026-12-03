@@ -25,17 +25,17 @@ test('fullscreen control is phone-only and responds to device changes', () => {
     assert.equal(boot({ navbar: false }).control, undefined);
 });
 
-test('phone fullscreen enters, requests landscape, and can exit again', async () => {
+test('phone fullscreen enters without forcing landscape and can exit again', async () => {
     const game = boot(); await game.control.listeners.click();
-    assert.deepEqual(game.calls, ['enter', 'landscape']); assert.equal(game.control.attributes['aria-pressed'], 'true');
+    assert.deepEqual(game.calls, ['enter']); assert.equal(game.control.attributes['aria-pressed'], 'true');
     assert.equal(game.control.disabled, false); await game.control.listeners.click();
-    assert.equal(game.calls[2], 'exit'); assert.equal(game.control.attributes['aria-pressed'], 'false');
+    assert.equal(game.calls[1], 'exit'); assert.equal(game.control.attributes['aria-pressed'], 'false');
 });
 
 test('unsupported or denied fullscreen gives a readable fallback without leaving controls disabled', async () => {
     for (const options of [{ supported: false }, { rejected: true }]) {
         const game = boot(options); await game.control.listeners.click();
-        assert.equal(game.notice.hidden, false); assert.match(game.notice.textContent, /landscape/); assert.equal(game.control.disabled, false);
+        assert.equal(game.notice.hidden, false); assert.match(game.notice.textContent, /tetap bisa/i); assert.equal(game.control.disabled, false);
     }
     const game = boot({ orientationRejected: true }); await game.control.listeners.click();
     assert.equal(game.control.attributes['aria-pressed'], 'true'); assert.equal(game.notice.hidden, true);

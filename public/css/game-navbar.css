@@ -166,6 +166,13 @@
 .game-navbar .homepage-account__label, .game-navbar .homepage-account__email { display: block; color: #61708f; font-size: 12px; }
 .game-navbar .homepage-account__menu strong { display: block; margin-top: 4px; overflow-wrap: anywhere; font-size: 16px; }
 .game-navbar .homepage-account__email { margin-top: 2px; overflow-wrap: anywhere; }
+.game-navbar .homepage-account__profile-link { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; margin-top: 12px; padding: 10px 12px; border: 1px solid #0874e8; border-radius: 10px; color: #fff; background: #0874e8; box-shadow: 0 3px 0 #075db7; font-size: 14px; font-weight: 800; line-height: 1.2; text-decoration: none; transition: background .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+.game-navbar .homepage-account__profile-link .icon { width: 19px; height: 19px; flex: none; }
+.game-navbar .homepage-account__profile-link span { flex: 1; }
+.game-navbar .homepage-account__profile-arrow { transform: rotate(0deg); }
+.game-navbar .homepage-account__profile-link:hover { border-color: #0059c9; color: #fff; background: #0068dc; box-shadow: 0 2px 0 #064c9b; transform: translateY(1px); }
+.game-navbar .homepage-account__profile-link:active { box-shadow: none; transform: translateY(3px); }
+.game-navbar .homepage-account__profile-link:focus-visible { outline: 3px solid #69caff; outline-offset: 3px; }
 .game-navbar .homepage-account__menu form { margin-top: 13px; padding-top: 10px; border-top: 1px solid #dceaff; }
 .game-navbar .homepage-account__menu form button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 10px; border: 0; border-radius: 9px; background: #eff6ff; color: #064bbc; font-weight: 700; text-align: left; }
 .game-navbar .homepage-account__menu form button .icon { width: 17px; height: 17px; }

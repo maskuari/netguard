@@ -7,11 +7,11 @@
         <meta name="description" content="NetGuard Academy — belajar konfigurasi MikroTik melalui simulasi interaktif dan misi menantang.">
         <title>NetGuard Academy — MikroTik Mission</title>
         <link rel="icon" type="image/png" href="{{ asset('images/logo/logo.png') }}">
-        <link rel="preload" as="image" href="{{ asset('images/background/home.png') }}" fetchpriority="high">
-        <link rel="preload" as="image" href="{{ asset('images/card/netguard.png') }}" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ asset('images/background/home.webp') }}" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ asset('images/card/netguard.webp') }}" fetchpriority="high">
         <link rel="stylesheet" href="{{ asset('css/welcome.css') }}?v={{ filemtime(public_path('css/welcome.css')) }}">
         <link rel="stylesheet" href="{{ asset('css/page-transitions.css') }}?v={{ filemtime(public_path('css/page-transitions.css')) }}">
-        <link rel="prefetch" as="image" href="{{ asset('images/asset/netlogin.png') }}">
+        <link rel="prefetch" as="image" href="{{ asset('images/asset/netlogin.webp') }}">
         <link rel="prefetch" as="style" href="{{ asset('css/auth.css') }}?v={{ filemtime(public_path('css/auth.css')) }}">
         <link rel="prefetch" as="script" href="{{ asset('js/auth.js') }}?v={{ filemtime(public_path('js/auth.js')) }}">
         <script src="{{ asset('js/page-transitions.js') }}?v={{ filemtime(public_path('js/page-transitions.js')) }}"></script>
@@ -34,13 +34,13 @@
         <div class="academy-scene welcome-scene">
             <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
             <div class="classroom" aria-hidden="true">
-                <img class="classroom__image" src="{{ asset('images/background/home.png') }}" alt="" fetchpriority="high" decoding="async">
+                <img class="classroom__image" src="{{ asset('images/background/home.webp') }}" alt="" fetchpriority="high" decoding="async">
             </div>
             <main class="hero" id="main-content" tabindex="-1">
                 <h1 class="visually-hidden">NetGuard Academy — MikroTik Mission</h1>
                 <p class="visually-hidden">Belajar konfigurasi MikroTik melalui simulasi interaktif dan misi menantang.</p>
                 <div class="mission-card">
-                    <img class="mission-card__art" src="{{ asset('images/card/netguard.png') }}" alt="" fetchpriority="high" decoding="async" draggable="false">
+                    <img class="mission-card__art" src="{{ asset('images/card/netguard.webp') }}" alt="" fetchpriority="high" decoding="async" draggable="false">
                     <div class="mission-card__actions" aria-label="Mulai petualanganmu">
                         <a class="button button--primary mission-button" href="{{ route('login') }}" data-page-link="login"><svg class="icon icon--gamepad" aria-hidden="true"><use href="#icon-gamepad"/></svg><span>Login</span></a>
                         <a class="button button--outline mission-button" href="{{ route('register') }}" data-page-link="register"><svg class="icon icon--add" aria-hidden="true"><use href="#icon-user-add"/></svg><span>Daftar</span></a>

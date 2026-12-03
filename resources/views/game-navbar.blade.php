@@ -14,6 +14,7 @@
             <symbol id="navbar-about" viewBox="0 0 24 24"><rect x="4" y="2.5" width="15" height="19" rx="2.5"/><path d="M8 7h7M8 11h7M8 15h4M19 6h2v12a2 2 0 0 1-2 2"/></symbol>
             <symbol id="navbar-book" viewBox="0 0 24 24"><path d="M12 5c-3-3-7-3-10-1v17c3-2 7-2 10 0 3-2 7-2 10 0V4c-3-2-7-2-10 1Zm0 0v16"/></symbol>
             <symbol id="navbar-help" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M8.8 8a3.3 3.3 0 0 1 6.4 1c0 2.4-3.2 2.3-3.2 4.5M12 17h.01"/></symbol>
+            <symbol id="navbar-settings" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3H3.7a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></symbol>
             <symbol id="navbar-user" viewBox="0 0 24 24"><circle cx="12" cy="6.6" r="5" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M3 21v-2a9 7 0 0 1 18 0v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/></symbol>
             <symbol id="navbar-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
             <symbol id="navbar-logout" viewBox="0 0 24 24"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 7l5 5-5 5M8 12h11"/></symbol>
@@ -28,7 +29,11 @@
         <button class="nav-link{{ $isAdventure ? ' is-active' : '' }}" type="button" {{ $panelAttribute }}="materials" @if ($isAdventure) aria-current="page" @endif aria-haspopup="dialog" aria-controls="{{ $dialogId }}"><svg class="icon" aria-hidden="true"><use href="#navbar-materials"/></svg><span>Materi</span></button>
         <button class="nav-link" type="button" {{ $panelAttribute }}="about" aria-haspopup="dialog" aria-controls="{{ $dialogId }}"><svg class="icon" aria-hidden="true"><use href="#navbar-about"/></svg><span>Tentang</span></button>
         <button class="nav-link" type="button" {{ $panelAttribute }}="resources" aria-haspopup="dialog" aria-controls="{{ $dialogId }}"><svg class="icon" aria-hidden="true"><use href="#navbar-book"/></svg><span>Materi Rujukan</span></button>
-        <button class="nav-link" type="button" {{ $panelAttribute }}="help" aria-haspopup="dialog" aria-controls="{{ $dialogId }}"><svg class="icon" aria-hidden="true"><use href="#navbar-help"/></svg><span>Bantuan</span></button>
+        @if ($account)
+            <button class="nav-link" type="button" data-open-settings aria-haspopup="dialog" aria-controls="game-settings-dialog"><svg class="icon" aria-hidden="true"><use href="#navbar-settings"/></svg><span>Pengaturan</span></button>
+        @else
+            <button class="nav-link" type="button" {{ $panelAttribute }}="help" aria-haspopup="dialog" aria-controls="{{ $dialogId }}"><svg class="icon" aria-hidden="true"><use href="#navbar-help"/></svg><span>Bantuan</span></button>
+        @endif
     </nav>
     @if ($account)
         <div class="homepage-account{{ $isAdventure ? ' adventure-account' : '' }}">
@@ -41,7 +46,11 @@
                 <span class="homepage-account__label">Masuk sebagai</span>
                 <strong>{{ $account->name }}</strong>
                 <span class="homepage-account__email">{{ $account->email }}</span>
-                @include('game-music-settings')
+                <a class="homepage-account__profile-link" href="{{ route('profile') }}">
+                    <svg class="icon" aria-hidden="true"><use href="#navbar-user"/></svg>
+                    <span>Buka Profil &amp; Pengaturan</span>
+                    <svg class="icon homepage-account__profile-arrow" aria-hidden="true"><use href="#navbar-chevron"/></svg>
+                </a>
                 <form action="{{ route('logout') }}" method="post" data-logout>@csrf<button type="submit"><svg class="icon" aria-hidden="true"><use href="#navbar-logout"/></svg>Keluar</button></form>
             </div>
         </div>
@@ -49,3 +58,6 @@
         <a class="button button--primary navbar__login" href="{{ route('login') }}" data-page-link="login"><svg class="icon" aria-hidden="true"><use href="#navbar-user"/></svg><span>Login</span></a>
     @endif
 </header>
+@if ($account)
+    @include('game-settings-dialog')
+@endif

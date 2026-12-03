@@ -281,7 +281,7 @@
         document.querySelector('[data-stage-subtitle]').textContent = info.subtitle;
         document.querySelector('[data-module-section]').textContent = 'Bab 1 · ' + info.section;
         teacherText.textContent = info.teacher;
-        teacherImage.src = scene.dataset.teacherBase + '/' + info.pose + '.png';
+        teacherImage.src = scene.dataset.teacherBase + '/' + info.pose + '.webp';
         progressiveGuide?.refresh();
         guideList.scrollTop = 0;
         renderPreparationChecklist();
@@ -590,7 +590,7 @@
         document.querySelector('[data-synopsis-kicker]').textContent = story.kicker;
         document.querySelector('[data-synopsis-count]').textContent = 'ADEGAN ' + String(synopsisIndex + 1).padStart(2, '0') + ' / ' + String(synopsisScenes.length).padStart(2, '0');
         document.querySelector('[data-synopsis-progress]').style.width = ((synopsisIndex + 1) / synopsisScenes.length * 100) + '%';
-        document.querySelector('[data-synopsis-avatar]').src = scene.dataset.teacherBase + '/' + story.pose + '.png';
+        document.querySelector('[data-synopsis-avatar]').src = scene.dataset.teacherBase + '/' + story.pose + '.webp';
         const character = document.querySelector('.chapter-prologue__character');
         character.classList.remove('is-changing');
         void character.offsetWidth;
@@ -959,6 +959,7 @@
         document.querySelector('[data-tester-port="' + port + '"]').classList.add('is-connected');
         document.querySelector('[data-tester-port-state="' + port + '"]').textContent = 'UJUNG ' + (port === 'main' ? 'A' : 'B') + ' TERPASANG';
         document.querySelector('[data-tester-inserted="' + port + '"]').classList.add('is-visible');
+        document.querySelector('[data-tester-path="' + port + '"]').classList.remove('is-hint');
         document.querySelector('[data-tester-path="' + port + '"]').classList.add('is-visible');
         const cableEnd = document.querySelector('[data-tester-end="' + end + '"]');
         cableEnd.classList.add('is-connected');
@@ -1008,7 +1009,9 @@
             document.querySelector('[data-tester-port-state="' + end + '"]').textContent = connected ? 'UJUNG ' + (end === 'main' ? 'A' : 'B') + ' TERPASANG' : 'LETAKKAN UJUNG ' + (end === 'main' ? 'A' : 'B');
             document.querySelector('[data-tester-port="' + end + '"]').classList.toggle('is-connected', connected);
             document.querySelector('[data-tester-inserted="' + end + '"]').classList.toggle('is-visible', connected);
-            document.querySelector('[data-tester-path="' + end + '"]').classList.toggle('is-visible', connected);
+            const cablePath = document.querySelector('[data-tester-path="' + end + '"]');
+            cablePath.classList.toggle('is-visible', connected);
+            cablePath.classList.toggle('is-hint', !connected);
         });
         const button = document.querySelector('[data-tester-power]');
         button.disabled = !(testerMain && testerRemote);

@@ -33,7 +33,7 @@
         @include('chapter-step-back')
         <div class="prologue-title" aria-hidden="true"><span>NETGUARD ACADEMY</span><b>CHAPTER 02 <i>·</i> JARINGAN SEKOLAH</b></div>
         <div class="chapter-prologue__synopsis">
-            <div class="chapter-prologue__character"><span class="chapter-prologue__character-glow"></span><img data-ch2-prologue-avatar src="{{ asset($teacherPath.'menugaskan.png') }}" alt="Pak Amat, guru TKJ" decoding="async"><span class="chapter-prologue__character-name">PAK AMAT <i>·</i> GURU TKJ</span></div>
+            <div class="chapter-prologue__character"><span class="chapter-prologue__character-glow"></span><img data-ch2-prologue-avatar src="{{ asset($teacherPath.'menugaskan.webp') }}" alt="Pak Amat, guru TKJ" decoding="async"><span class="chapter-prologue__character-name">PAK AMAT <i>·</i> GURU TKJ</span></div>
             <div class="chapter-prologue__story" data-ch2-prologue-story>
                 <span class="chapter-prologue__eyebrow"><i></i><b data-ch2-prologue-kicker>PROLOG · 01</b></span>
                 <h1 id="ch2-prologue-title" data-ch2-prologue-title>Jalur fisik sudah siap</h1>
@@ -45,7 +45,7 @@
     </section>
     <section class="ch2-dialogue-overlay" data-ch2-dialogue hidden role="dialog" aria-modal="true" aria-labelledby="ch2-dialogue-speaker">
         @include('chapter-step-back')
-        <img class="ch2-dialogue-overlay__teacher" src="{{ asset($teacherPath.'ngasih_arahan.png') }}" alt="Pak Amat, guru TKJ" decoding="async">
+        <img class="ch2-dialogue-overlay__teacher" src="{{ asset($teacherPath.'ngasih_arahan.webp') }}" alt="Pak Amat, guru TKJ" decoding="async">
         <div class="ch2-dialogue-overlay__card" data-ch2-dialogue-next role="button" tabindex="0" aria-label="Lanjutkan dialog Pak Amat">
             <div class="ch2-dialogue-overlay__content"><span id="ch2-dialogue-speaker">PAK AMAT · GURU TKJ</span><p data-dialogue-text></p><small data-dialogue-count>1 / 3 · KLIK DI MANA SAJA UNTUK LANJUT</small></div>
         </div>
@@ -211,7 +211,7 @@
                 <button class="ch2-task-button" type="button" data-mission-action>Pelajari VLAN →</button>
                 <button class="ch2-task-back" type="button" data-previous hidden>← Tahap sebelumnya</button>
                 <div class="lab-guide__note"><b>Materi modul</b><p data-module-section>Bab 2 · VLAN, alamat IP, dan DHCP</p></div>
-                <img src="{{ asset('images/asset/char/siswa/cewe/tugas.png') }}" alt="" aria-hidden="true" decoding="async">
+                <img src="{{ asset('images/asset/char/siswa/cewe/tugas.webp') }}" alt="" aria-hidden="true" decoding="async">
             </aside>
             </div>
         </main>

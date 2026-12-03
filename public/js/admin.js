@@ -8,6 +8,27 @@
     const disabledButtons = new Map();
     const sidebar = document.querySelector('#admin-sidebar');
     const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+    const dashboardLinks = [...document.querySelectorAll('.admin-nav-link[href*="#"]')];
+
+    const updateDashboardNavigation = () => {
+        if (!document.body.querySelector('#accounts')) {
+            return;
+        }
+        const activeHash = ['#accounts', '#schools', '#progress', '#activity'].includes(window.location.hash) ? window.location.hash : '';
+        document.querySelectorAll('.admin-nav-link').forEach((link) => {
+            const isActive = activeHash ? link.hash === activeHash : link.classList.contains('admin-nav-link--dashboard');
+            link.classList.toggle('is-active', isActive);
+            if (isActive) {
+                link.setAttribute('aria-current', 'location');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+    };
+
+    dashboardLinks.forEach((link) => link.addEventListener('click', closeSidebar));
+    window.addEventListener('hashchange', updateDashboardNavigation);
+    updateDashboardNavigation();
 
     const showLoading = (message) => {
         if (loadingMessage) {

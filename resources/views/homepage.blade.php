@@ -70,7 +70,7 @@
                             <h2 class="visually-hidden" id="modes-title">Pilih mode belajarmu</h2>
                             <div class="mode-grid" role="group" aria-label="Pilihan mode belajar">
                                 <a class="mode-card mode-card--adventure" href="{{ route('adventure') }}#chapter-{{ str_pad((string) min($completedChapters + 1, 5), 2, '0', STR_PAD_LEFT) }}" data-adventure-link aria-labelledby="adventure-title" aria-describedby="adventure-description adventure-status">
-                                    <img class="mode-card__art" src="{{ asset('images/asset/Advanture.png') }}?v={{ filemtime(public_path('images/asset/Advanture.png')) }}" alt="" width="1254" height="1254" decoding="async" draggable="false">
+                                    <img class="mode-card__art" src="{{ asset('images/asset/Advanture.webp') }}?v={{ filemtime(public_path('images/asset/Advanture.webp')) }}" alt="" width="1254" height="1254" decoding="async" draggable="false">
                                     <span class="mode-card__copy">
                                         <span class="mode-card__title" id="adventure-title">Adventure Mode</span>
                                         <span class="mode-card__description" id="adventure-description">Jelajahi cerita dan taklukkan misi jaringan.</span>
@@ -96,7 +96,7 @@
                                     <span class="mode-card__action" aria-hidden="true"><svg class="icon"><use href="{{ $practiceUnlocked ? '#home-chevron' : '#home-lock' }}"/></svg></span>
                                 </button>
                                 <button class="mode-card mode-card--certification" type="button" data-home-panel="certification" data-practice-url="{{ route('certification') }}" data-certificate-url="{{ route('certification.certificate') }}" data-certification-completed="{{ $certificationCompleted ? 'true' : 'false' }}" data-mode-locked="{{ $certificationUnlocked ? 'false' : 'true' }}" aria-disabled="{{ $certificationUnlocked ? 'false' : 'true' }}" aria-haspopup="{{ $certificationUnlocked ? 'false' : 'dialog' }}" aria-controls="homepage-dialog" aria-labelledby="certification-title" aria-describedby="certification-description{{ !$certificationUnlocked || $certificationCompleted ? ' certification-status' : '' }}">
-                                    <img class="mode-card__art" src="{{ asset('images/asset/Sertifikat.png') }}?v={{ filemtime(public_path('images/asset/Sertifikat.png')) }}" alt="" width="1254" height="1254" decoding="async" draggable="false">
+                                    <img class="mode-card__art" src="{{ asset('images/asset/Sertifikat.webp') }}?v={{ filemtime(public_path('images/asset/Sertifikat.webp')) }}" alt="" width="1254" height="1254" decoding="async" draggable="false">
                                     <span class="mode-card__copy">
                                         <span class="mode-card__title" id="certification-title">Certification Mode</span>
                                         <span class="mode-card__description" id="certification-description">Buktikan kemampuanmu dan raih sertifikat.</span>

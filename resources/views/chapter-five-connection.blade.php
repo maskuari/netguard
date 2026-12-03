@@ -1,7 +1,7 @@
 <section class="ch5-connection-stage" data-ch5-stage="connect-switch" hidden aria-labelledby="ch5-connect-switch-title">
     <header><span>PC KONFIGURASI · SATU KABEL LAN</span><h2 id="ch5-connect-switch-title" data-ch5-cabling-title>Pindahkan kabel PC ke ether5 hEX</h2><p data-ch5-cabling-description>Pasang ujung kabel PC ke ether5 hEX. Ujung kabel pada LAN komputer tetap terpasang.</p></header>
     <div class="ch5-cabling-layout">
-        <div class="ch5-hex-device"><img src="{{ asset('images/asset/alat/hex-lite-front-v2.png') }}" alt="MikroTik hEX lite dengan lima port Ethernet" draggable="false">
+        <div class="ch5-hex-device"><img src="{{ asset('images/asset/alat/hex-lite-front-v2.webp') }}" alt="MikroTik hEX lite dengan lima port Ethernet" draggable="false">
             @foreach ([1, 2, 3, 4, 5] as $port)
                 <button type="button" class="ch5-hex-port ch5-hex-port--{{ $port }}" data-hex-port="ether{{ $port }}" aria-label="Port ether{{ $port }} hEX">
                     <b>ether{{ $port }}</b><span class="ch5-cable-plug" aria-hidden="true"></span>

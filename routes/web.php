@@ -9,6 +9,8 @@ use App\Http\Controllers\ChapterOneController;
 use App\Http\Controllers\ChapterThreeController;
 use App\Http\Controllers\ChapterTwoController;
 use App\Http\Controllers\PracticeController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TeacherController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -23,6 +25,9 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register.store');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::view('/homepage', 'homepage')->middleware(['auth', 'active'])->name('homepage');
+Route::get('/profile', [ProfileController::class, 'show'])->middleware(['auth', 'active'])->name('profile');
+Route::put('/profile', [ProfileController::class, 'update'])->middleware(['auth', 'active'])->name('profile.update');
+Route::post('/profile/reset-progress', [ProfileController::class, 'resetProgress'])->middleware(['auth', 'active'])->name('profile.reset-progress');
 Route::view('/adventure', 'adventure')->middleware(['auth', 'active'])->name('adventure');
 Route::get('/certification', [CertificationController::class, 'show'])->middleware(['auth', 'active'])->name('certification');
 Route::get('/certification/sertifikat', [CertificationController::class, 'certificate'])->middleware(['auth', 'active'])->name('certification.certificate');
@@ -47,10 +52,14 @@ Route::post('/adventure/chapter-5/complete', [ChapterFiveController::class, 'com
 Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])->name('admin.login');
 Route::post('/admin/login', [AuthController::class, 'adminLogin'])->middleware('throttle:10,1')->name('admin.login.attempt');
 
+Route::get('/guru', [TeacherController::class, 'index'])->middleware(['auth', 'active'])->name('teacher.dashboard');
+
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'admin'])->group(function (): void {
     Route::get('/', [AdminController::class, 'index'])->name('dashboard');
     Route::get('/users/export', [AdminController::class, 'export'])->name('users.export');
     Route::post('/users', [AdminController::class, 'store'])->name('users.store');
+    Route::post('/schools', [AdminController::class, 'storeSchoolGroup'])->name('schools.store');
+    Route::post('/teachers', [AdminController::class, 'storeTeacher'])->name('teachers.store');
     Route::get('/users/{user}', [AdminController::class, 'show'])->name('users.show');
     Route::patch('/users/{user}', [AdminController::class, 'update'])->name('users.update');
     Route::delete('/users/{user}', [AdminController::class, 'destroy'])->name('users.destroy');

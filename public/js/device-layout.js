@@ -27,13 +27,10 @@
             } else {
                 const page = document.documentElement;
                 const enter = page.requestFullscreen || page.webkitRequestFullscreen;
-                if (!enter) { notify('Browser ini belum mendukung layar penuh. Putar HP ke landscape; kamu juga bisa menambahkan web ke Layar Utama lewat menu browser.'); return; }
+                if (!enter) { notify('Browser ini belum mendukung layar penuh. Kamu tetap bisa belajar dalam tampilan ini.'); return; }
                 await enter.call(page);
-                if (screen.orientation?.lock) {
-                    try { await screen.orientation.lock('landscape'); } catch { /* Manual rotation remains available when orientation locking is unsupported. */ }
-                }
             }
-        } catch { notify('Layar penuh belum diizinkan browser. Coba lagi atau putar HP ke landscape untuk area praktik yang lebih luas.'); }
+        } catch { notify('Layar penuh belum diizinkan browser. Kamu tetap bisa menggeser dan memperbesar area praktik.'); }
         finally { control.disabled = false; update(); }
     });
     navbar.append(control);

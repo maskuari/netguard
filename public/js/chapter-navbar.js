@@ -10,6 +10,10 @@
     let homeDestination = homeBacks[0]?.href;
     const autosave = () => { if (!restoringMission) saveProgress?.(); };
 
+    if (homeConfirm && homeConfirm.parentElement !== document.body) {
+        document.body.append(homeConfirm);
+    }
+
     const closeHomeConfirm = () => {
         if (!homeConfirm) return;
         homeConfirm.hidden = true;
@@ -20,7 +24,11 @@
         event.preventDefault();
         event.stopPropagation();
         homeDestination = link.href;
-        if (!homeConfirm) return;
+        if (!homeConfirm) {
+            autosave();
+            window.location.assign(homeDestination);
+            return;
+        }
         homeConfirm.hidden = false;
         document.body.classList.add('chapter-home-confirm-open');
         homeConfirm.querySelector('button[data-home-confirm-close]')?.focus();

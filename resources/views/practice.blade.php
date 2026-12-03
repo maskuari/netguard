@@ -28,7 +28,7 @@
             @unless ($certification)<div class="practice-case-badge"><small>SUMBER KETERAMPILAN</small><b>Chapter {{ str_pad((string) $scenario['chapter'], 2, '0', STR_PAD_LEFT) }}</b></div>@endunless
             <button class="chapter-step-back" type="button" data-case-open><span>{{ $certification ? 'Detail Instruksi' : 'Studi kasus' }}</span></button>
             @if ($certification)<button class="ch2-task-button certification-submit" type="button" data-certification-submit>Selesaikan konfigurasi</button>@endif
-            <details class="lab-settings"><summary aria-label="Pengaturan audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg></summary><div class="lab-settings__panel">@include('game-music-settings')</div></details>
+            <button class="lab-settings-trigger" type="button" data-open-settings aria-label="Pengaturan" title="Pengaturan" aria-haspopup="dialog" aria-controls="game-settings-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3H3.7a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg></button>
             <img class="lab-avatar" src="{{ asset($student->profileAvatarPath()) }}" alt="{{ $student->name }}" width="49" height="49">
         </header>
         <main class="lab-main"><div class="ch2-workspace ch5-workspace practice-layout">
@@ -57,7 +57,7 @@
 @unless ($certification)
 <dialog class="ch2-dialogue-overlay practice-case-dialog" data-case-dialog data-teacher-base="{{ asset('images/asset/char/guru/bapak Amat') }}" aria-labelledby="practice-case-title" aria-describedby="practice-briefing-text">
     <button type="button" class="chapter-step-back practice-briefing-back" data-case-previous disabled>← Sebelumnya</button>
-    <img class="ch2-dialogue-overlay__teacher" data-briefing-teacher-image src="{{ asset('images/asset/char/guru/bapak Amat/menugaskan.png') }}" alt="Pak Amat, guru TKJ" decoding="async">
+    <img class="ch2-dialogue-overlay__teacher" data-briefing-teacher-image src="{{ asset('images/asset/char/guru/bapak Amat/menugaskan.webp') }}" alt="Pak Amat, guru TKJ" decoding="async">
     <div class="ch2-dialogue-overlay__card" data-case-start role="button" tabindex="0" aria-label="Lanjutkan penjelasan Pak Amat">
         <div class="ch2-dialogue-overlay__content">
             <span>PAK AMAT · GURU TKJ</span>
@@ -81,6 +81,7 @@
 <dialog class="practice-confirm-dialog" id="practice-submit-confirm" data-submit-confirm aria-labelledby="practice-submit-title"><h2 id="practice-submit-title">{{ $certification ? 'Selesaikan seluruh konfigurasi?' : 'Jawaban sudah selesai?' }}</h2><p>Konfigurasi yang tersimpan akan diperiksa. Setelah dikumpulkan, hasil soal ini tidak bisa diubah.</p><div class="practice-dialog-actions"><button type="button" class="ch2-task-back" data-submit-cancel>Periksa lagi</button><button type="button" class="ch2-task-button" data-submit-send>{{ $certification ? 'Ya, periksa konfigurasi' : 'Ya, selesaikan jawaban' }}</button></div><p data-submit-error role="alert"></p></dialog>
 <dialog class="practice-result-dialog" data-practice-result aria-labelledby="practice-result-title"><small>{{ $certification ? 'HASIL SERTIFIKASI' : 'HASIL PRACTICE' }}</small><h2 id="practice-result-title" data-result-title></h2><p data-result-description></p><ul data-result-errors></ul><div class="practice-dialog-actions"><a class="ch2-task-back" href="{{ route('homepage') }}">Kembali</a>@if ($certification)<a class="ch2-task-button certification-print-link" href="{{ route('certification.certificate') }}" data-certification-print hidden>Cetak sertifikat</a>@endif<a class="ch2-task-button" href="{{ route($certification ? 'certification' : 'practice', ['previous' => $scenario['id']]) }}">{{ $certification ? 'Coba lagi dari awal' : 'Coba lagi - soal baru' }}</a></div></dialog>
 <script type="application/json" id="practice-scenario">@json($scenario)</script>
+@include('game-settings-dialog')
 @include('game-music-player')
 </body>
 </html>

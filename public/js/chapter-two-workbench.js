@@ -228,7 +228,7 @@
         const story = chapterPrologueScenes[prologueIndex];
         if (prologueTimer !== null) window.clearInterval(prologueTimer);
         document.querySelector('[data-ch2-prologue-kicker]').textContent = story.kicker;
-        document.querySelector('[data-ch2-prologue-avatar]').src = scene.dataset.teacherBase + '/' + story.pose + '.png';
+        document.querySelector('[data-ch2-prologue-avatar]').src = scene.dataset.teacherBase + '/' + story.pose + '.webp';
         document.querySelector('[data-ch2-prologue-count]').textContent = 'ADEGAN ' + String(prologueIndex + 1).padStart(2, '0') + ' / ' + String(chapterPrologueScenes.length).padStart(2, '0');
         document.querySelector('[data-ch2-prologue-progress]').style.width = ((prologueIndex + 1) / chapterPrologueScenes.length * 100) + '%';
         const panel = document.querySelector('[data-ch2-prologue-story]');

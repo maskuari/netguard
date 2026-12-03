@@ -194,7 +194,7 @@
     const renderPrologue = () => {
         const story = prologueScenes[prologueIndex];
         document.querySelector('[data-ch5-prologue-kicker]').textContent = story.kicker;
-        document.querySelector('[data-ch5-prologue-avatar]').src = scene.dataset.teacherBase + '/' + story.pose + '.png';
+        document.querySelector('[data-ch5-prologue-avatar]').src = scene.dataset.teacherBase + '/' + story.pose + '.webp';
         const title = document.querySelector('[data-ch5-prologue-title]');
         const text = document.querySelector('[data-ch5-prologue-text]');
         title.textContent = '';

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\PracticeAttempt;
 use App\Models\User;
 use App\Services\PracticeEvaluator;
 use App\Services\PracticeScenario;
@@ -105,7 +106,14 @@ class PracticeModeTest extends TestCase
         $response->assertJsonCount(2, 'errors');
         $this->assertStringContainsString('Servers DNS', $response->json('errors.0'));
         $this->assertStringContainsString('Allow Remote Requests', $response->json('errors.1'));
+        $this->assertDatabaseHas('practice_attempts', [
+            'user_id' => $user->id,
+            'attempt_id' => $scenario['id'],
+            'score' => 0,
+            'passed' => false,
+        ]);
         $this->postJson(route('practice.check', $scenario['id']), ['state' => $this->solution($scenario)])->assertExactJson($response->json());
+        $this->assertSame(1, PracticeAttempt::query()->where('user_id', $user->id)->count());
         $this->assertNull($user->fresh()->practice_score);
         $this->assertSame(3, $user->fresh()->completedAdventureChapters());
     }

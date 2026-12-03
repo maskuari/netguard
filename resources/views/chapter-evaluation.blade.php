@@ -13,7 +13,7 @@
         @endforeach
     </form>
     <section class="chapter-exam-finish" data-quiz-finish aria-labelledby="chapter-finish-title" hidden>
-    <img src="{{ asset($teacherPath.'mantap.png') }}" alt="Pak Amat memberi apresiasi">
+    <img src="{{ asset($teacherPath.'mantap.webp') }}" alt="Pak Amat memberi apresiasi">
     <span class="chapter-evaluation-kicker">PAK AMAT · CHAPTER {{ str_pad((string) $chapterNumber, 2, '0', STR_PAD_LEFT) }} SELESAI</span>
     <h2 id="chapter-finish-title">{{ $finishTitle }}</h2>
     <p>{{ $finishDescription }}</p>

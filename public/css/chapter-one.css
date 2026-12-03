@@ -1,5 +1,5 @@
 .chapter-one-scene { color: #0b2255; background: #cceaff; }
-.chapter-one-scene::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #0a58b336, #dff3ffda 82%), url('../images/background/ruanglab.png') center / cover no-repeat; pointer-events: none; }
+.chapter-one-scene::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #0a58b336, #dff3ffda 82%), url('../images/background/ruanglab.webp') center / cover no-repeat; pointer-events: none; }
 .lab-scroll { position: relative; width: 100%; height: 100%; padding: clamp(12px, 1.4cqw, 24px); overflow: auto; scrollbar-width: thin; }
 .lab-header, .lab-mission-track, .lab-board, .lab-character__speech, .lab-guide { border: 1px solid #b4dbff; background: #f9fcfff2; box-shadow: 0 12px 35px #093f8840, inset 0 1px 0 #fff; backdrop-filter: blur(11px); }
 .lab-header { position: relative; z-index: 8; display: flex; align-items: center; gap: clamp(10px, 1.1cqw, 20px); width: min(100%, 1820px); min-height: 84px; margin: 0 auto; padding: 9px clamp(12px, 1.2cqw, 22px); border-radius: 22px; }
@@ -319,7 +319,7 @@
 
 /* Chapter story and mission dialogue */
 .chapter-one-scene { isolation: isolate; }
-.chapter-prologue { position: absolute; z-index: 30; inset: 0; display: grid; place-items: center; padding: clamp(18px, 3vw, 54px); background: linear-gradient(180deg, #071a48a8, #071b4b93), url('../images/background/ruanglab.png') center / cover no-repeat; }
+.chapter-prologue { position: absolute; z-index: 30; inset: 0; display: grid; place-items: center; padding: clamp(18px, 3vw, 54px); background: linear-gradient(180deg, #071a48a8, #071b4b93), url('../images/background/ruanglab.webp') center / cover no-repeat; }
 .chapter-prologue[hidden], .chapter-dialogue[hidden], .chapter-prologue__synopsis[hidden] { display: none !important; }
 .is-prologue .lab-scroll { visibility: hidden; }
 .chapter-prologue__synopsis { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 3vw, 52px); width: min(1080px, 94%); padding: clamp(20px, 4vw, 55px); border: 1px solid #c1e9ffb8; border-radius: 26px; color: #08245b; background: #f8fcfff2; box-shadow: 0 30px 85px #001d53a0, inset 0 2px 0 #fff; animation: chapter-synopsis-in .6s cubic-bezier(.2,.8,.2,1) both; }
@@ -470,7 +470,7 @@
 .chapter-prologue__synopsis { width: min(880px, 94%); }
 .chapter-prologue__synopsis img { width: clamp(95px, 11vw, 135px); height: clamp(95px, 11vw, 135px); border: 3px solid #fff; border-radius: 50%; background: #bce8ff; box-shadow: 0 0 0 4px #0692ff, 0 12px 24px #0b59a54b; object-fit: cover; object-position: center top; }
 .chapter-prologue__synopsis h1 { font-size: clamp(28px, 3.3vw, 50px); }
-.chapter-prologue { display: block; overflow: hidden; padding: 0; background: linear-gradient(180deg, #0b204e74, #0b23587a), url('../images/background/ruanglab.png') center / cover no-repeat; }
+.chapter-prologue { display: block; overflow: hidden; padding: 0; background: linear-gradient(180deg, #0b204e74, #0b23587a), url('../images/background/ruanglab.webp') center / cover no-repeat; }
 .chapter-prologue::before { position: absolute; z-index: 0; inset: 0; background: radial-gradient(ellipse at 28% 46%, #20a8ff38, transparent 40%), linear-gradient(90deg, #04153b10 30%, #081b4791 100%); content: ''; pointer-events: none; }
 .chapter-prologue::after { position: absolute; z-index: 0; inset: 0; background: linear-gradient(0deg, #07183b55, transparent 22%, transparent 75%, #07183b3b); content: ''; pointer-events: none; }
 .prologue-title { position: absolute; z-index: 2; top: clamp(20px, 4vh, 48px); left: clamp(24px, 5vw, 90px); display: flex; flex-direction: column; gap: 6px; color: #fff; text-shadow: 0 3px 15px #001b50; }
@@ -1005,9 +1005,12 @@
 .tester-port span { position: absolute; top: calc(100% + 3px); padding: 3px 5px; border-radius: 5px; color: #0757a7; background: #f3fbff; font-size: 9px; font-weight: 950; letter-spacing: .02em; white-space: nowrap; text-shadow: none; }
 .tester-port.is-drop-target, .tester-port.is-connected { border-style: solid; border-color: #71ff9c; background: #0b9a62d9; box-shadow: 0 0 0 5px #41f58745, 0 0 22px #44ef8c; transform: scale(1.05); }
 .tester-cable-paths { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.tester-cable-paths path { fill: none; stroke: #0786ec; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 15 11; opacity: 0; filter: drop-shadow(0 3px 3px #06284880); transition: opacity .25s ease; }
-.tester-cable-paths [data-tester-path="remote"] { stroke: #00a4c7; }
-.tester-cable-paths path.is-visible { opacity: .9; animation: cable-signal 1.4s linear infinite; }
+.tester-cable-paths > path { fill: none; stroke: #0786ec; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 15 11; opacity: 0; filter: drop-shadow(0 3px 3px #06284880); transition: opacity .25s ease; }
+.tester-cable-paths > [data-tester-path="remote"] { stroke: #00a4c7; }
+.tester-cable-paths > path.is-visible { opacity: .9; animation: cable-signal 1.4s linear infinite; }
+.tester-cable-paths > path.is-hint { opacity: .95; stroke-width: 11; animation: cable-signal 1.1s linear infinite; }
+.tester-cable-paths [data-tester-path="main"].is-hint { marker-end: url(#tester-arrow-main); }
+.tester-cable-paths [data-tester-path="remote"].is-hint { marker-end: url(#tester-arrow-remote); }
 .tester-inserted { position: absolute; z-index: 6; top: 1%; display: grid; width: 12%; height: 10%; place-items: center; border: 2px solid #b8e7ff; border-radius: 4px; color: #fff; background: linear-gradient(#bceaff,#4694d5 45%,#1161a5); box-shadow: inset 0 2px 5px #fff8, 0 2px 9px #052b50; opacity: 0; transform: translateY(14px) scale(.7); transition: opacity .25s ease, transform .35s cubic-bezier(.2,.8,.2,1); font-size: 11px; font-weight: 950; }
 .tester-inserted--main { left: 25%; }
 .tester-inserted--remote { left: 69%; }
@@ -1027,7 +1030,7 @@
 .tester-instructions [data-tester-power] { width: 100%; }
 .tester-layout.is-testing .tester-bench__devices > img { filter: drop-shadow(0 14px 22px #00b75c60); }
 .tester-layout.is-testing .tester-bench__device-label { background: #0b8c58; border-color: #7dffaf; }
-@keyframes cable-signal { to { stroke-dashoffset: -52; } }
+@keyframes cable-signal { to { stroke-dashoffset: 52; } }
 
 @container (max-width: 760px) {
     .prep-workbench { grid-template-columns: 1fr; height: auto; gap: 3px; }
@@ -1042,7 +1045,7 @@
     .lab-stage[data-stage="prep"] .prep-tools button img { height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .prep-workbench *, .terminate-visual *, .tester-port, .tester-cable-paths path { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    .prep-workbench *, .terminate-visual *, .tester-port, .tester-cable-paths > path { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
 
 /* One coherent crimping illustration replaces the layered tool collage. */

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SchoolGroup;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,7 +21,7 @@ class AdminController extends Controller
     {
         $this->authorizeAdministrator($request);
         $filters = $this->filters($request);
-        $students = User::query()->where('is_admin', false);
+        $students = User::query()->where('is_admin', false)->where('is_teacher', false);
         $chapterCounts = (clone $students)
             ->selectRaw('completed_adventure_chapters, COUNT(*) AS total')
             ->groupBy('completed_adventure_chapters')
@@ -32,13 +33,17 @@ class AdminController extends Controller
         }
 
         return view('admin-dashboard', [
-            'users' => $this->filteredStudents($filters)->latest()->paginate(15)->withQueryString(),
+            'users' => $this->filteredStudents($filters)->with('schoolGroup')->latest()->paginate(15)->withQueryString(),
+            'schoolGroups' => SchoolGroup::query()->withCount(['users as student_count' => fn (Builder $query) => $query->where('is_teacher', false)->where('is_admin', false)])->orderBy('name')->get(),
+            'teachers' => User::query()->where('is_teacher', true)->with('schoolGroup')->orderBy('name')->get(),
             'filters' => $filters,
             'stats' => [
                 'total' => (clone $students)->count(),
                 'active' => (clone $students)->where('is_active', true)->count(),
                 'inactive' => (clone $students)->where('is_active', false)->count(),
                 'completed' => (clone $students)->where('completed_adventure_chapters', User::ADVENTURE_CHAPTER_COUNT)->count(),
+                'certified' => (clone $students)->whereNotNull('certification_completed_at')->count(),
+                'teachers' => User::query()->where('is_teacher', true)->count(),
                 'average_practice_score' => (clone $students)->avg('practice_score'),
                 'average_certification_score' => (clone $students)->avg('certification_score'),
             ],
@@ -67,6 +72,7 @@ class AdminController extends Controller
             'gender' => ['required', 'string', 'in:pria,wanita'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'is_active' => ['sometimes', 'boolean'],
+            'school_group_id' => ['nullable', 'exists:school_groups,id'],
         ]);
 
         $user = DB::transaction(function () use ($request, $attributes): User {
@@ -79,6 +85,7 @@ class AdminController extends Controller
                 'is_admin' => false,
                 'is_active' => $request->boolean('is_active', true),
                 'completed_adventure_chapters' => 0,
+                'school_group_id' => $attributes['school_group_id'] ?? null,
             ])->save();
 
             $this->audit($request, $user, 'account_created', ['is_active' => $user->is_active]);
@@ -87,6 +94,37 @@ class AdminController extends Controller
         });
 
         return redirect()->route('admin.users.show', $user)->with('status', 'Akun siswa berhasil dibuat.');
+    }
+
+    public function storeSchoolGroup(Request $request): RedirectResponse
+    {
+        $this->authorizeAdministrator($request);
+        $request->merge(['token' => strtoupper(trim((string) $request->input('token')))]);
+        $attributes = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'token' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/', Rule::unique('school_groups', 'token')],
+        ]);
+
+        SchoolGroup::create(['name' => trim($attributes['name']), 'token' => strtoupper(trim($attributes['token']))]);
+
+        return redirect()->route('admin.dashboard')->with('status', 'Sekolah dan token pendaftaran berhasil dibuat.');
+    }
+
+    public function storeTeacher(Request $request): RedirectResponse
+    {
+        $this->authorizeAdministrator($request);
+        $attributes = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
+            'gender' => ['required', 'in:pria,wanita'],
+            'school_group_id' => ['required', 'exists:school_groups,id'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $teacher = new User;
+        $teacher->forceFill([...$attributes, 'is_teacher' => true])->save();
+
+        return redirect()->route('admin.dashboard')->with('status', 'Akun guru berhasil dibuat.');
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -248,7 +286,7 @@ class AdminController extends Controller
 
     private function authorizeStudent(Request $request, User $user): void
     {
-        abort_if($user->is_admin || $user->id === $request->user()->id, 403, 'Akun admin tidak dapat diubah melalui pengelolaan siswa.');
+        abort_if($user->is_admin || $user->is_teacher || $user->id === $request->user()->id, 403, 'Akun admin atau guru tidak dapat diubah melalui pengelolaan siswa.');
     }
 
     /** @return array{q: string, status: string, progress: string, gender: string} */
@@ -275,7 +313,7 @@ class AdminController extends Controller
      */
     private function filteredStudents(array $filters): Builder
     {
-        $students = User::query()->where('is_admin', false);
+        $students = User::query()->where('is_admin', false)->where('is_teacher', false);
 
         if ($filters['q'] !== '') {
             $students->where(function (Builder $query) use ($filters): void {
