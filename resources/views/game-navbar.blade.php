@@ -28,7 +28,7 @@
         <a class="nav-link{{ $isAdventure ? '' : ' is-active' }}" href="{{ $homeUrl }}" @if (! $isAdventure) aria-current="page" data-home @else data-page-link="homepage" @endif><svg class="icon" aria-hidden="true"><use href="#navbar-home"/></svg><span>Beranda</span></a>
         <button class="nav-link{{ $isAdventure ? ' is-active' : '' }}" type="button" {{ $panelAttribute }}="materials" @if ($isAdventure) aria-current="page" @endif aria-haspopup="dialog" aria-controls="{{ $dialogId }}"><svg class="icon" aria-hidden="true"><use href="#navbar-materials"/></svg><span>Materi</span></button>
         <button class="nav-link" type="button" {{ $panelAttribute }}="about" aria-haspopup="dialog" aria-controls="{{ $dialogId }}"><svg class="icon" aria-hidden="true"><use href="#navbar-about"/></svg><span>Tentang</span></button>
-        <button class="nav-link" type="button" {{ $panelAttribute }}="resources" aria-haspopup="dialog" aria-controls="{{ $dialogId }}"><svg class="icon" aria-hidden="true"><use href="#navbar-book"/></svg><span>Materi Rujukan</span></button>
+        <button class="nav-link" type="button" {{ $panelAttribute }}="resources" aria-haspopup="dialog" aria-controls="{{ $dialogId }}"><svg class="icon" aria-hidden="true"><use href="#navbar-book"/></svg><span>Tujuan Pembelajaran</span></button>
         @if ($account)
             <button class="nav-link" type="button" data-open-settings aria-haspopup="dialog" aria-controls="game-settings-dialog"><svg class="icon" aria-hidden="true"><use href="#navbar-settings"/></svg><span>Pengaturan</span></button>
             @if ($account->isAdmin() || $account->isTeacher())

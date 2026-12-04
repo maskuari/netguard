@@ -24,8 +24,7 @@
     const panels = {
         materials: { title: 'Materi Belajar', description: 'Ikuti lima chapter untuk membangun jaringan sekolah selangkah demi selangkah.' },
         about: { title: 'Tentang NetGuard Academy', description: 'Belajar jaringan jadi petualangan seru.' },
-        resources: { title: 'Materi Rujukan', description: 'Kenali topik jaringan yang menemani perjalanan belajarmu.' },
-        leaderboard: { title: 'Leaderboard', description: 'Tempat pencapaian para penjelajah jaringan.' },
+        resources: { title: 'Tujuan Pembelajaran', description: 'Kenali topik jaringan yang menemani perjalanan belajarmu.' },
         help: { title: 'Ada yang bisa dibantu?', description: 'Kenali halaman dan mode belajar NetGuard Academy.' },
         practice: { title: 'Practice Mode', description: 'Asah kemampuan konfigurasi MikroTik lewat latihan.' },
         certification: { title: 'Certification Mode', description: 'Tantang dirimu dan tunjukkan kemampuan jaringanmu.' },

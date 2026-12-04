@@ -66,7 +66,7 @@
             const information = {
                 materials: ['Materi Belajar', 'Ikuti lima chapter untuk membangun jaringan sekolah selangkah demi selangkah.', '#adventure-info-materials'],
                 about: ['Tentang NetGuard Academy', 'Belajar MikroTik melalui cerita, simulasi, dan misi jaringan.', '#adventure-info-about'],
-                resources: ['Materi Rujukan', 'Topik jaringan yang akan kamu temui sepanjang petualangan.', '#adventure-info-resources'],
+                resources: ['Tujuan Pembelajaran', 'Topik jaringan yang akan kamu temui sepanjang petualangan.', '#adventure-info-resources'],
                 help: ['Bantuan', 'Pilih pulau untuk melihat ringkasan dan materi setiap chapter.', '#adventure-info-help'],
             }[trigger.dataset.adventureInfo];
             if (!information) return;
