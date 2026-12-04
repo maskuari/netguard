@@ -4,6 +4,50 @@
     if (!root) return;
     const scenario = JSON.parse(document.querySelector('#practice-scenario').textContent);
     const certification = scenario.mode === 'certification';
+    const defaultPortalHtml = [
+        "<!DOCTYPE html>",
+        "<html lang=\"en\">",
+        "<head>",
+        "    <meta charset=\"utf-8\">",
+        "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+        "    <title>Internet hotspot - Log in</title>",
+        "    <style>",
+        "        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: Arial, sans-serif; background: linear-gradient(135deg, #858980, #9ca3ad 50%, #7d879b); color: white; }",
+        "        .wrap { width: 300px; max-width: calc(100vw - 48px); padding: 40px 24px; }",
+        "        .logo { text-align: center; font-size: 52px; font-style: italic; letter-spacing: -3px; margin-bottom: 34px; }",
+        "        .info, .powered { text-align: center; line-height: 1.45; }",
+        "        .powered { font-size: 12px; margin-top: 20px; }",
+        "        input { box-sizing: border-box; width: 100%; height: 44px; margin: 0 0 20px; padding: 3px 20px; border: 1px solid #ffffffcc; border-radius: 6px; background: #ffffffcc; font-size: 14px; }",
+        "        input[type=submit] { margin: 0; background: #3e4d59; color: white; border: 0; cursor: pointer; }",
+        "    </style>",
+        "</head>",
+        "<body>",
+        "$(if chap-id)",
+        "<form name=\"sendin\" action=\"$(link-login-only)\" method=\"post\">",
+        "    <input type=\"hidden\" name=\"username\">",
+        "    <input type=\"hidden\" name=\"password\">",
+        "    <input type=\"hidden\" name=\"dst\" value=\"$(link-orig)\">",
+        "    <input type=\"hidden\" name=\"popup\" value=\"true\">",
+        "</form>",
+        "$(endif)",
+        "<div class=\"wrap\">",
+        "<div class=\"logo\">MikroTik</div>",
+        "<div align=\"center\">",
+        "<form name=\"login\" action=\"$(link-login-only)\" method=\"post\">",
+        "    <input type=\"hidden\" name=\"dst\" value=\"$(link-orig)\">",
+        "    <input type=\"hidden\" name=\"popup\" value=\"true\">",
+        "    <p class=\"info\">Please log in to use the internet hotspot service</p>",
+        "    <input name=\"username\" type=\"text\" value=\"$(username)\" placeholder=\"Username\">",
+        "    <input name=\"password\" type=\"password\" placeholder=\"Password\">",
+        "    <input type=\"submit\" value=\"Connect\">",
+        "</form>",
+        "$(if error)<p>$(error)</p>$(endif)",
+        "<p class=\"powered\">Powered by MikroTik RouterOS</p>",
+        "</div>",
+        "</div>",
+        "</body>",
+        "</html>",
+    ].join('\n');
     const simulator = window.NetGuardPracticeSimulator;
     const schemas = simulator.schemas;
     const host = root.querySelector('[data-practice-host]');
@@ -16,14 +60,23 @@
     const storageKey = 'netguard.practice.' + root.dataset.userId + '.' + scenario.id;
     let saved;
     try { saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch { saved = null; }
+    if (certification && scenario.draft && Number(scenario.draft.savedAt || 0) >= Number(saved?.savedAt || 0)) saved = scenario.draft;
     let activeDevice = certification ? (saved?.activeDevice || 'hap') : 'hap';
     const deviceStates = certification ? JSON.parse(JSON.stringify(saved?.devices || scenario.devices)) : {};
+    const legacyPortalHtml = '<html><body><div align="center"><form name="login"><input name="username"><input name="password" type="password"><input type="submit" value="Connect"></form></div></body></html>';
+    const upgradePortalHtml = (state) => {
+        if (state?.files?.routerHtml === legacyPortalHtml) state.files.routerHtml = defaultPortalHtml;
+        if (state?.files?.desktopHtml === legacyPortalHtml) state.files.desktopHtml = defaultPortalHtml;
+        return state;
+    };
+    if (certification) Object.values(deviceStates).forEach(upgradePortalHtml);
     let sharedPhysical = certification ? JSON.parse(JSON.stringify(saved?.physical || scenario.initialState.physical)) : null;
+    if (certification && sharedPhysical.pcPort && ['hap', 'hex'].includes(sharedPhysical.pcDevice)) activeDevice = sharedPhysical.pcDevice;
     let physicalTab = 'wiring';
     let certificationWireEnd = 'a', selectedTesterEnd = '', selectedPcLanCable = false;
     const certificationDeviceControls = [];
     const loadEngine = (state) => {
-        const instance = simulator.create(state);
+        const instance = simulator.create(upgradePortalHtml(state));
         if (certification) { instance.state.physical = sharedPhysical; if (activeDevice === 'hex') instance.state.upstream = deviceStates.hap; }
         return instance;
     };
@@ -40,7 +93,42 @@
     const element = (tag, className = '', text = '') => { const node = document.createElement(tag); if (className) node.className = className; if (text) node.textContent = text; return node; };
     const button = (text, callback, className = '') => { const node = element('button', className, text); node.type = 'button'; node.addEventListener('click', callback); return node; };
     const icon = (name) => { const node = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); node.setAttribute('class', 'wb-icon'); node.setAttribute('aria-hidden', 'true'); const use = document.createElementNS('http://www.w3.org/2000/svg', 'use'); use.setAttribute('href', assets + '/logo/winbox-icons.svg#' + name); node.append(use); return node; };
-    const saveLocal = () => { try { localStorage.setItem(storageKey, JSON.stringify(certification ? { ...certificationState(), activeDevice, configurationStarted } : { state: engine.snapshot(), configurationStarted })); } catch { /* The attempt can still be submitted when browser storage is full. */ } };
+    let pendingDraft = null, savingDraft = false, draftRetryTimer = null, lastDraftTime = Number(saved?.savedAt || 0);
+    const saveDraftToServer = () => {
+        if (!pendingDraft || savingDraft) return;
+        const draft = pendingDraft; pendingDraft = null;
+        savingDraft = true;
+        fetch(root.dataset.saveUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: JSON.stringify({ draft }), keepalive: true })
+            .then(async (response) => {
+                if (!response.ok) throw new Error('Progres belum tersimpan.');
+                const result = await response.json();
+                if (!result.accepted) {
+                    lastDraftTime = Math.max(lastDraftTime, Number(result.savedAt || 0));
+                    if (!pendingDraft || pendingDraft.savedAt <= lastDraftTime) {
+                        const latest = { ...certificationState(), activeDevice, configurationStarted, savedAt: ++lastDraftTime };
+                        localStorage.setItem(storageKey, JSON.stringify(latest));
+                        pendingDraft = latest;
+                    }
+                    return;
+                }
+                const backup = JSON.parse(localStorage.getItem(storageKey) || 'null');
+                if (Number(backup?.savedAt || 0) <= draft.savedAt) localStorage.removeItem(storageKey);
+            })
+            .catch(() => {
+                if (!pendingDraft || pendingDraft.savedAt < draft.savedAt) pendingDraft = draft;
+                notice('Progres belum tersimpan ke server. Cadangan di perangkat ini tetap aman.');
+                window.clearTimeout(draftRetryTimer);
+                draftRetryTimer = window.setTimeout(saveDraftToServer, 5000);
+            })
+            .finally(() => { savingDraft = false; if (pendingDraft && pendingDraft.savedAt > draft.savedAt) saveDraftToServer(); });
+    };
+    const saveLocal = () => {
+        const draft = certification ? { ...certificationState(), activeDevice, configurationStarted, savedAt: lastDraftTime = Math.max(Date.now(), lastDraftTime + 1) } : { state: engine.snapshot(), configurationStarted };
+        try { localStorage.setItem(storageKey, JSON.stringify(draft)); } catch { if (!certification) return; }
+        if (certification) { pendingDraft = draft; saveDraftToServer(); }
+    };
+    if (certification) window.addEventListener('pagehide', saveDraftToServer);
+    if (certification && saved && (!scenario.draft || Number(saved.savedAt || 0) > Number(scenario.draft.savedAt || 0))) saveLocal();
     const beginConfiguration = () => { if (submitted || configurationStarted) return; configurationStarted = true; submitControl.hidden = certification; saveLocal(); };
     const notice = (message) => { const node = root.querySelector('[data-practice-notice]'); node.textContent = message; node.hidden = false; window.clearTimeout(noticeTimer); noticeTimer = window.setTimeout(() => { node.hidden = true; }, 3200); };
     const change = (action) => { if (submitted) return; const before = engine.snapshot(); try { action(); beginConfiguration(); undo.push(before); if (undo.length > 30) undo.shift(); redo.length = 0; saveLocal(); refreshAll(); } catch (error) { restoreEngine(before); throw error; } };
@@ -66,6 +154,14 @@
         change(() => { engine.state.session.connected = false; }); openLoader();
     };
     const showView = (next) => {
+        if (certification && next === 'winbox' && sharedPhysical.pcPort && ['hap', 'hex'].includes(sharedPhysical.pcDevice) && sharedPhysical.pcDevice !== activeDevice) {
+            saveLocal();
+            for (const win of [...windows.values()]) win.closePractice();
+            activeDevice = sharedPhysical.pcDevice;
+            engine = loadEngine(deviceStates[activeDevice]);
+            refreshAll();
+            saveLocal();
+        }
         view = next; closeMenu();
         app.hidden = next !== 'winbox'; pcDesktop.hidden = !['desktop', 'cmd'].includes(next); pcCommand.hidden = next !== 'cmd'; physical.hidden = next !== 'physical'; phone.hidden = next !== 'phone';
         root.querySelector('[data-pc-home]').setAttribute('aria-pressed', String(next === 'desktop'));
@@ -315,7 +411,30 @@
         const win = makeWindow(id, dhcp ? 'DHCP Setup' : 'Hotspot Setup', true);
         win.classList.add(dhcp ? 'practice-dhcp-wizard' : 'practice-hotspot-wizard');
         if (!dhcp) win.classList.add('ch4-setup-window');
-        const values = { interface: dhcp ? '' : 'ether1', network: '', gateway: '', localAddress: '', pool: '', dns: [], leaseTime: '00:10:00', certificate: 'none', smtp: '0.0.0.0', dnsName: '', username: 'admin', password: '', masquerade: true };
+        const values = { interface: dhcp ? '' : 'ether1', network: '', gateway: '', localAddress: '', pool: '', dns: dhcp ? [] : [...(engine.state.dns.servers || [])], leaseTime: dhcp && certification ? '00:30:00' : dhcp && scenario.type === 'dhcp' ? '00:20:00' : '00:10:00', certificate: 'none', smtp: '0.0.0.0', dnsName: '', username: 'admin', password: '', masquerade: true };
+        const fillDhcpAddress = () => {
+            if (!dhcp) return;
+            values.network = '';
+            values.gateway = '';
+            values.pool = '';
+            values.dns = [];
+            const address = engine.state.tables.addresses.find((row) => !row.disabled && String(row.interface).toLowerCase() === values.interface.toLowerCase())?.address || '';
+            const [gateway, prefixText] = address.split('/');
+            const prefix = Number(prefixText);
+            if (!simulator.isIp(gateway) || !Number.isInteger(prefix) || prefix < 0 || prefix > 32 || prefixText === undefined) return;
+            const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+            const network = gateway.split('.').map(Number).reduce((value, octet) => (value << 8) | octet, 0) & mask;
+            values.network = [24, 16, 8, 0].map((shift) => (network >>> shift) & 255).join('.') + '/' + prefix;
+            values.gateway = gateway;
+            values.dns = [gateway];
+        };
+        const fillHotspotPool = () => {
+            if (dhcp || values.pool) return;
+            const [address, prefix] = values.localAddress.split('/');
+            if (!simulator.isIp(address) || prefix !== '24') return;
+            const subnet = address.split('.').slice(0, 3).join('.');
+            values.pool = certification ? subnet + '.50-' + subnet + '.90' : subnet + '.60-' + subnet + '.95';
+        };
         const item = (key, label, type = 'text', extra = {}) => ({ key, label, type, tab: 'General', ...extra });
         const steps = dhcp ? [
             ['Select interface to run DHCP server on', [item('interface', 'DHCP Server Interface', 'select', { source: 'interfaces' })]],
@@ -349,7 +468,12 @@
                     const update = () => { values.dns = draft.dns.split(/[,\s]+/).filter(Boolean); }; input.addEventListener('input', update); input.addEventListener('change', update); content.append(row);
                 } else if (!dhcp && definition.type === 'checkbox') {
                     const row = element('label', 'ch4-native-check'), input = element('input'); input.type = 'checkbox'; input.checked = values[definition.key]; input.setAttribute('aria-label', definition.label); input.addEventListener('change', () => { values[definition.key] = input.checked; }); row.append(input, document.createTextNode(definition.label)); content.append(row);
-                } else content.append(renderField(definition, values));
+                } else {
+                    const row = renderField(definition, values);
+                    if (dhcp && definition.key === 'interface') row.querySelector('select').addEventListener('change', fillDhcpAddress);
+                    if (!dhcp && definition.key === 'localAddress') row.querySelector('input').addEventListener('change', fillHotspotPool);
+                    content.append(row);
+                }
             });
             const cancel = button('Cancel', () => win.closePractice());
             if (dhcp) controls.append(cancel);
@@ -357,7 +481,11 @@
             controls.append(button('Next', () => {
                 status.textContent = '';
                 for (const definition of steps[step][1]) {
-                    const value = String(values[definition.key] ?? '').trim();
+                    let value = String(values[definition.key] ?? '').trim();
+                    if (definition.key === 'pool') {
+                        value = value.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s*-\s*/g, '-');
+                        values.pool = value;
+                    }
                     if (definition.type === 'cidr') {
                         const [ip, prefix] = value.split('/');
                         if (!simulator.isIp(ip) || !/^\d+$/.test(prefix || '') || Number(prefix) > 32) { status.textContent = definition.label + ': gunakan alamat/prefix yang valid.'; return; }
@@ -372,6 +500,7 @@
                         if (!values.dns.length || values.dns.some((ip) => !simulator.isIp(ip))) { status.textContent = 'DNS Servers: masukkan alamat DNS yang valid.'; return; }
                     }
                 }
+                if (!dhcp && step === 1) fillHotspotPool();
                 if (step < steps.length - 1) { step++; paint(); return; }
                 try { change(() => dhcp ? engine.setupDhcp(values) : engine.setupHotspot(values)); finished = true; paint(); } catch (error) { status.textContent = error.message; }
             }));
@@ -605,18 +734,22 @@
         if (engine.state.files.desktopHtml === null) return;
         const shortcut = button('login.html', () => {}, 'lab-pc-shortcut'); shortcut.dataset.practiceHtml = ''; shortcut.prepend(element('span', '', '</>')); shortcut.draggable = true;
         shortcut.addEventListener('dragstart', (event) => event.dataTransfer.setData('text/plain', 'practice-desktop-html'));
-        shortcut.addEventListener('contextmenu', (event) => { event.preventDefault(); const popup = fileMenu(event.clientX, event.clientY); popup.append(button('Open', () => { popup.remove(); showView('phone'); phoneScreen = 'browser'; renderPhone(); }), button('Open with  ›', () => { popup.replaceChildren(button('Notepad', () => { popup.remove(); openNotepad(); })); })); });
+        shortcut.addEventListener('contextmenu', (event) => { event.preventDefault(); const popup = fileMenu(event.clientX, event.clientY); popup.append(button('Open with  ›', () => { popup.replaceChildren(button('Notepad', () => { popup.remove(); openNotepad(); })); })); });
         shortcut.addEventListener('dblclick', openNotepad); pcDesktop.querySelector('.lab-pc-apps').append(shortcut);
     };
     pcDesktop.addEventListener('dragover', (event) => event.preventDefault());
     pcDesktop.addEventListener('drop', (event) => { event.preventDefault(); if (event.dataTransfer.getData('text/plain') === 'practice-router-html') change(() => { engine.state.files.desktopHtml = engine.state.files.routerHtml; renderDesktopFile(); }); });
     const openNotepad = () => {
-        if (host.querySelector('.practice-notepad')) return;
-        const win = element('section', 'practice-notepad'), header = element('header'), text = element('textarea'); text.value = engine.state.files.desktopHtml || ''; text.maxLength = 32768; text.setAttribute('aria-label', 'Isi login.html di Notepad');
-        const save = () => { change(() => { engine.state.files.desktopHtml = text.value; }); header.firstChild.textContent = 'login.html — Notepad'; };
-        header.append(element('span', '', 'login.html — Notepad'), button('Simpan', save), button('×', () => win.remove()));
+        if (host.querySelector('.ch4-notepad')) return;
+        const win = element('section', 'ch4-notepad'), header = element('header'), text = element('textarea'), status = element('span');
+        const html = engine.state.files.desktopHtml || '';
+        text.value = html.includes('\n') ? html : html.replace(/>\s*</g, '>\n<'); text.maxLength = 32768; text.setAttribute('aria-label', 'Isi login.html di Notepad'); text.spellcheck = false;
+        const save = () => { change(() => { engine.state.files.desktopHtml = text.value; }); header.firstChild.textContent = 'login.html — Notepad'; status.textContent = 'Tersimpan di desktop'; };
+        header.append(element('span', '', 'login.html — Notepad'), button('×', () => win.remove()));
+        const footer = element('footer'); footer.append(button('Simpan · Ctrl+S', save), status);
         text.addEventListener('input', () => { header.firstChild.textContent = '*login.html — Notepad'; });
-        text.addEventListener('keydown', (event) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); save(); } }); win.append(header, text); host.append(win); text.focus();
+        text.addEventListener('keydown', (event) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); save(); } });
+        win.append(header, element('div', 'ch4-notepad-menubar', 'File　 Edit　 Format　 View　 Help'), text, footer); host.append(win); text.focus();
     };
     const certificationCableReady = () => {
         const order = ['putih-oranye', 'oranye', 'putih-hijau', 'biru', 'putih-biru', 'hijau', 'putih-cokelat', 'cokelat'];
@@ -646,37 +779,44 @@
     const renderCertificationPorts = () => {
         if (!certificationCableAssembled()) { physicalTab = 'wiring'; return renderPhysical(); }
         physical.replaceChildren(certificationTabs());
-        const heading = element('header'); heading.append(element('h2', '', activeDevice === 'hap' ? 'Router hAP' : 'Switch hEX'), element('p', '', 'Pilih kabel lalu klik port tujuan. Klik kabel yang terpasang untuk melepasnya. Ujung kabel PC yang sama dipindah untuk konfigurasi dan pengujian.')); physical.append(heading);
+        const heading = element('header'); heading.append(element('h2', '', activeDevice === 'hap' ? 'Router hAP' : 'Switch hEX'), element('p', '', 'Pilih kabel lalu klik port tujuan. Untuk melepas kabel, gunakan tombol Lepas. Ujung kabel PC yang sama dipindah untuk konfigurasi dan pengujian.')); physical.append(heading);
         const layout = element('div', 'ch5-cabling-layout'), device = element('div', 'ch5-hex-device'), image = element('img'), actions = element('div', 'ch5-cabling-actions');
         const hex = activeDevice === 'hex'; image.src = assets + '/asset/alat/' + (hex ? 'hex-lite-front-v2.webp' : 'mkrotikhapport.webp'); image.alt = hex ? 'MikroTik hEX lite' : 'MikroTik hAP lite'; image.draggable = false; device.append(image);
-        const wired = (port) => (sharedPhysical.pcDevice === activeDevice && sharedPhysical.pcPort === port) || (hex ? sharedPhysical.hexUplink === port : Object.entries(sharedPhysical.connections).some(([key, value]) => key !== 'pc' && value === port));
+        const cableAt = (port) => sharedPhysical.pcDevice === activeDevice && sharedPhysical.pcPort === port ? 'pc' : hex ? sharedPhysical.hexUplink === port ? 'uplink' : '' : Object.entries(sharedPhysical.connections).find(([key, value]) => key !== 'pc' && value === port)?.[0] || '';
+        const wired = (port) => Boolean(cableAt(port));
         const setPort = (port) => {
-            if (!selectedCable && !wired(port)) return;
+            if (!selectedCable) { notice('Pilih kabel di sebelah kanan sebelum memilih port.'); return; }
+            if (selectedCable && cableAt(port) === selectedCable) { selectedCable = ''; renderPhysical(); return; }
             let attachedPc = false;
             change(() => {
-                if (sharedPhysical.pcDevice === activeDevice && sharedPhysical.pcPort === port) { sharedPhysical.pcPort = ''; delete sharedPhysical.connections.pc; selectedCable = 'pc'; }
-                else if (hex && sharedPhysical.hexUplink === port) { sharedPhysical.hexUplink = ''; selectedCable = 'uplink'; }
-                else {
-                    const connection = !hex && Object.entries(sharedPhysical.connections).find(([key, value]) => key !== 'pc' && value === port);
-                    if (connection) { delete sharedPhysical.connections[connection[0]]; selectedCable = connection[0]; }
-                    else if (selectedCable === 'pc') {
-                        sharedPhysical.pcDevice = activeDevice; sharedPhysical.pcPort = port; delete sharedPhysical.connections.pc;
-                        if (!hex) sharedPhysical.connections.pc = port;
-                        engine.state.session.connected = false; deviceStates.hap.session.connected = false; deviceStates.hex.session.connected = false; selectedCable = ''; attachedPc = true;
-                    } else if (hex && selectedCable === 'uplink') { sharedPhysical.hexUplink = port; selectedCable = ''; }
-                    else if (!hex && ['internet', 'switch'].includes(selectedCable)) { sharedPhysical.connections[selectedCable] = port; selectedCable = ''; }
+                const existing = cableAt(port);
+                if (existing === 'pc') { sharedPhysical.pcPort = ''; delete sharedPhysical.connections.pc; }
+                else if (existing === 'uplink') sharedPhysical.hexUplink = '';
+                else if (existing) delete sharedPhysical.connections[existing];
+                if (selectedCable === 'pc') {
+                    if (sharedPhysical.pcDevice === activeDevice && sharedPhysical.pcPort) delete sharedPhysical.connections.pc;
+                    sharedPhysical.pcDevice = activeDevice; sharedPhysical.pcPort = port;
+                    if (!hex) sharedPhysical.connections.pc = port;
+                    engine.state.session.connected = false; deviceStates.hap.session.connected = false; deviceStates.hex.session.connected = false; attachedPc = true;
+                } else if (hex && selectedCable === 'uplink') sharedPhysical.hexUplink = port;
+                else if (!hex && ['internet', 'switch'].includes(selectedCable)) {
+                    for (const [key, value] of Object.entries(sharedPhysical.connections)) if (key !== 'pc' && value === port) delete sharedPhysical.connections[key];
+                    sharedPhysical.connections[selectedCable] = port;
                 }
+                selectedCable = '';
             }); renderPhysical();
             if (attachedPc && !sharedPhysical.pcLan) notice('Kabel terpasang di ' + port + '. Sekarang pasang ujung satunya ke port LAN PC.');
         };
         for (let index = 1; index <= (hex ? 5 : 4); index++) {
             const port = 'ether' + index, control = button('', () => setPort(port), 'ch5-hex-port ch5-hex-port--' + index);
-            control.setAttribute('aria-label', port); control.classList.toggle('is-connected', wired(port)); control.append(element('b', '', port), element('span', 'ch5-cable-plug'));
+            control.setAttribute('aria-label', port + (wired(port) ? ' — ' + cableAt(port) : ' — kosong')); control.title = port + (wired(port) ? ' · ' + cableAt(port) : ' · kosong'); control.classList.toggle('is-connected', wired(port)); control.append(element('b', '', port), element('span', 'ch5-cable-plug'));
             if (!hex) { control.style.left = [0, 39.2, 50.5, 61.7, 73][index] + '%'; control.style.top = '71.4%'; control.style.width = '10%'; control.style.height = '14.5%'; }
             control.addEventListener('dragover', (event) => event.preventDefault()); control.addEventListener('drop', (event) => { event.preventDefault(); selectedCable = event.dataTransfer.getData('text/plain'); setPort(port); }); device.append(control);
         }
         for (const [key, title] of (hex ? [['uplink', 'Uplink dari hAP'], ['pc', 'Kabel LAN PC yang sama']] : [['internet', 'Internet / ISP'], ['switch', 'Uplink menuju hEX'], ['pc', 'Kabel LAN PC']])) {
-            const cable = button(title, () => { selectedCable = key; renderPhysical(); }, 'ch5-cable-choice'); cable.classList.toggle('is-selected', selectedCable === key); cable.draggable = true; cable.addEventListener('dragstart', (event) => event.dataTransfer.setData('text/plain', key)); actions.append(cable);
+            const port = key === 'pc' ? sharedPhysical.pcDevice === activeDevice ? sharedPhysical.pcPort : '' : key === 'uplink' ? sharedPhysical.hexUplink : sharedPhysical.connections[key];
+            const cable = button(title + ' · ' + (port || 'belum terpasang'), () => { selectedCable = key; renderPhysical(); }, 'ch5-cable-choice'); cable.classList.toggle('is-selected', selectedCable === key); cable.draggable = true; cable.addEventListener('dragstart', (event) => event.dataTransfer.setData('text/plain', key)); actions.append(cable);
+            if (port) actions.append(button('Lepas ' + title + ' dari ' + port, () => { change(() => { if (key === 'pc') { sharedPhysical.pcPort = ''; delete sharedPhysical.connections.pc; sharedPhysical.pcLan = false; } else if (key === 'uplink') sharedPhysical.hexUplink = ''; else delete sharedPhysical.connections[key]; }); selectedCable = ''; renderPhysical(); }, 'ch5-cable-remove'));
         }
         actions.append(element('p', '', sharedPhysical.pcPort ? 'PC ke ' + sharedPhysical.pcDevice + ' ' + sharedPhysical.pcPort : 'Kabel PC belum terpasang'), button(sharedPhysical.pcLan ? 'Lihat sambungan LAN PC' : 'Pasang ujung kabel ke LAN PC', () => { if (!sharedPhysical.pcPort) { notice('Pasang ujung kabel pada port router atau switch terlebih dahulu.'); return; } physicalTab = 'pcLan'; renderPhysical(); }, 'ch2-task-back'), button(sharedPhysical.powered ? 'PC menyala' : 'Nyalakan PC', () => { if (!sharedPhysical.pcLan) { physicalTab = 'pcLan'; renderPhysical(); notice('Pasang ujung kabel ke port LAN PC sebelum menyalakan komputer.'); return; } change(() => { sharedPhysical.powered = true; }); renderPhysical(); }, 'ch2-task-back'), button('Buka PC / WinBox', () => showView('winbox'), 'ch2-task-button'));
         layout.append(device, actions); physical.append(layout);
@@ -684,7 +824,7 @@
     const renderCertificationPcLan = () => {
         if (!sharedPhysical.pcPort) { physicalTab = 'ports'; return renderCertificationPorts(); }
         physical.replaceChildren(certificationTabs());
-        const workbench = element('div', 'pc-lan-workbench'), computer = element('div', 'pc-lan-computer'), imageWrap = element('div', 'pc-lan-computer__image'), image = element('img'), actions = element('div', 'pc-lan-actions');
+        const workbench = element('div', 'pc-lan-workbench is-zoom-complete'), computer = element('div', 'pc-lan-computer'), imageWrap = element('div', 'pc-lan-computer__image'), image = element('img'), actions = element('div', 'pc-lan-actions');
         workbench.classList.toggle('is-connected', Boolean(sharedPhysical.pcLan));
         workbench.classList.toggle('is-cable-selected', selectedPcLanCable);
         computer.append(element('span', 'pc-lan-computer__label', 'BAGIAN BELAKANG PC'));
@@ -852,47 +992,58 @@
         layout.append(device, actions); physical.append(layout);
     };
     const renderPhone = () => {
-        phone.replaceChildren(); const frame = element('div', 'practice-phone'), content = element('div', 'practice-phone-content'), status = element('div', 'practice-phone-status'); status.append(element('span', '', '09:15'), element('span', '', engine.state.phone.ssid ? '◉ ▰' : '▱ ▰')); frame.append(status, content);
+        phone.replaceChildren(); const frame = element('div', 'ch4-phone'), content = element('div', 'ch4-phone-content'), status = element('header'); status.append(element('span', '', '09:15'), element('span', 'ch4-phone-camera'), element('span', '', engine.state.phone.ssid ? '◉ ▰' : '▱ ▰')); frame.append(status, content);
         const navigate = (screen) => { window.clearTimeout(phoneTimer); phoneScreen = screen; renderPhone(); };
         const load = (message, callback) => { content.replaceChildren(element('div', 'practice-phone-loading', message)); window.clearTimeout(phoneTimer); phoneTimer = window.setTimeout(() => { if (!submitted) callback(); }, 800); };
-        const title = (text) => content.append(element('h2', '', text));
         if (phoneScreen === 'home') {
-            title('09:15'); content.append(element('p', '', engine.state.phone.ssid ? 'Terhubung ke ' + engine.state.phone.ssid : 'Belum terhubung ke Wi-Fi'), button('⚙ Pengaturan Wi-Fi', () => { phoneScreen = 'scanning'; renderPhone(); }), button('◎ Browser', () => navigate('browser')));
+            const home = element('section', 'ch4-phone-home'), clock = element('div', 'ch4-phone-clock'), apps = element('div', 'ch4-phone-apps');
+            clock.append(element('b', '', '09:15'), element('span', '', 'HP lab sekolah'), element('small', '', engine.state.phone.ssid ? 'Terhubung ke ' + engine.state.phone.ssid : 'Belum terhubung ke Wi-Fi'));
+            const wifiApp = button('Pengaturan', () => navigate('scanning')), browserApp = button('Browser', () => navigate('browser'));
+            wifiApp.prepend(element('span', '', '⚙')); browserApp.prepend(element('span', '', '◎')); browserApp.dataset.phoneOpenBrowser = '';
+            apps.append(wifiApp, browserApp); home.append(clock, apps); content.append(home);
         } else if (phoneScreen === 'scanning') {
             load('Memindai jaringan Wi-Fi…', () => navigate('wifi'));
         } else if (phoneScreen === 'wifi') {
-            title('Wi-Fi');
+            const heading = element('div', 'ch4-settings-header'); heading.append(button('‹', () => navigate('home')), element('h2', '', 'Wi-Fi')); content.append(heading);
+            const toggle = element('label', 'ch4-wifi-toggle'), toggleText = element('span', '', 'Gunakan Wi-Fi'), toggleInput = element('input'); toggleText.append(element('small', '', 'Temukan dan hubungkan ke jaringan')); toggleInput.type = 'checkbox'; toggleInput.checked = true; toggleInput.setAttribute('role', 'switch'); toggleInput.addEventListener('change', () => { if (toggleInput.checked) navigate('scanning'); else content.querySelectorAll('.ch4-network').forEach((node) => { node.hidden = true; }); }); toggle.append(toggleText, toggleInput); content.append(toggle);
             const networks = engine.state.tables.wireless.filter((row) => !row.disabled && ['ap bridge', 'bridge'].includes(row.mode));
             if (!networks.length) content.append(element('p', '', 'Tidak ada jaringan tersedia.'));
-            networks.forEach((wifi) => content.append(button('◉  ' + wifi.ssid + (engine.state.phone.ssid === wifi.ssid ? ' · Terhubung ›' : ' ›'), () => {
+            networks.forEach((wifi) => { const network = button('', () => {
                 if (engine.state.phone.ssid === wifi.ssid) { load('Membuka halaman jaringan…', () => navigate('browser')); return; }
-                content.replaceChildren(element('h2', '', wifi.ssid)); const input = element('input'); input.type = 'password'; input.placeholder = 'Password Wi-Fi'; input.setAttribute('aria-label', 'Password Wi-Fi'); const errorNode = element('p');
-                content.append(input, button('Hubungkan', () => { const password = input.value; load('Menghubungkan…', () => { try { change(() => engine.connectPhone(wifi.ssid, password)); navigate('wifi'); } catch (error) { navigate('wifi'); notice(error.message); } }); }), errorNode);
-            })));
+                const form = element('form', 'ch4-wifi-connect'), input = element('input'), label = element('label'), actions = element('div', 'ch4-wifi-connect-actions'), errorNode = element('p'); input.type = 'password'; input.placeholder = 'Password Wi-Fi'; input.setAttribute('aria-label', 'Password Wi-Fi'); label.append('Password', input); form.append(element('span', 'ch4-wifi-sheet-label', 'HUBUNGKAN KE JARINGAN'), element('h3', '', wifi.ssid), label, errorNode); actions.append(button('Batal', () => form.remove()), button('Hubungkan', () => { const password = input.value; load('Menghubungkan…', () => { try { change(() => engine.connectPhone(wifi.ssid, password)); navigate('wifi'); } catch (error) { navigate('wifi'); notice(error.message); } }); })); form.append(actions); content.append(form); input.focus();
+            }, 'ch4-network'); network.classList.toggle('is-connected', engine.state.phone.ssid === wifi.ssid); network.append(element('span', '', '◉'), element('b', '', wifi.ssid), element('small', '', engine.state.phone.ssid === wifi.ssid ? 'Terhubung' : 'Diamankan · WPA/WPA2 PSK'), element('span', 'ch4-network-arrow', '›')); content.append(network); });
             if (engine.state.phone.ssid) content.append(button('Lupakan jaringan', () => { change(() => { engine.state.phone.ssid = ''; engine.state.phone.authenticatedUser = ''; }); renderPhone(); }));
         } else if (phoneScreen === 'tabs') {
-            title('Tab terbuka'); content.append(button('MikroTik · ' + (engine.state.tables.hotspot[0]?.dnsName || 'login'), () => navigate('browser')), button('Google · google.com', () => navigate('google')));
+            const tabs = element('section', 'ch4-browser-tabs'), heading = element('header'), list = element('div', 'ch4-browser-tab-list'); heading.append(element('h3', '', 'Tab terbuka'), button('+ Tab baru', () => navigate('google')));
+            for (const [label, preview, screen] of [['MikroTik · ' + (engine.state.tables.hotspot[0]?.dnsName || 'login'), 'MikroTik', 'browser'], ['Google · google.com', 'Google', 'google']]) {
+                const tab = button('', () => navigate(screen), 'ch4-browser-tab-card'); tab.append(element('span', 'ch4-browser-tab-preview' + (screen === 'browser' ? ' ch4-browser-tab-preview--portal' : ''), preview), element('b', '', label)); list.append(tab);
+            }
+            tabs.append(heading, list); content.append(tabs);
         } else if (phoneScreen === 'google') {
-            const toolbar = element('div', 'practice-phone-browser-toolbar'); toolbar.append(button('‹', () => navigate('home')), element('span', '', 'google.com'), button('▣ 2', () => navigate('tabs'))); content.append(toolbar, element('h2', 'practice-google', 'Google')); const search = element('input'); search.placeholder = 'Telusuri Google'; search.setAttribute('aria-label', 'Telusuri Google'); content.append(search);
+            const toolbar = element('div', 'ch4-address-bar'), page = element('section', 'ch4-google-home'), wordmark = element('div', 'ch4-google-wordmark'), search = element('label', 'ch4-google-search'), input = element('input'); toolbar.append(button('‹', () => navigate('home')), element('span', '', 'ⓘ google.com'), button('2', () => navigate('tabs')));
+            'Google'.split('').forEach((letter) => wordmark.append(element('span', '', letter))); input.type = 'search'; input.placeholder = 'Telusuri Google'; input.setAttribute('aria-label', 'Telusuri Google'); search.append(element('span', '', '⌕'), input); page.append(element('div', 'ch4-google-links', 'Semua     Gambar'), wordmark, search, element('p', '', 'Google tersedia dalam: Indonesia'), element('footer', '', 'Indonesia')); content.append(toolbar, page);
         } else if (phoneScreen === 'browser') {
-            const hotspot = engine.state.tables.hotspot.find((row) => !row.disabled), toolbar = element('div', 'practice-phone-browser-toolbar'); toolbar.append(button('‹', () => navigate('home')), element('span', '', engine.state.phone.ssid ? (hotspot?.dnsName || 'studio.test') + (engine.state.phone.authenticatedUser ? '/status' : '/login') : 'google.com'), button('+', () => navigate('google')), button('▣ 2', () => navigate('tabs'))); content.append(toolbar);
-            if (!engine.state.phone.ssid) { title('Tidak ada koneksi internet'); content.append(element('p', '', 'ERR_INTERNET_DISCONNECTED'), button('Buka Wi-Fi', () => navigate('scanning'))); }
-            else if (!hotspot) { title('Situs ini tidak dapat dijangkau'); content.append(element('p', '', 'ERR_CONNECTION_REFUSED')); }
+            const hotspot = engine.state.tables.hotspot.find((row) => !row.disabled), toolbar = element('div', 'ch4-address-bar'); toolbar.append(button('‹', () => navigate('home')), element('span', '', 'ⓘ'), element('span', '', engine.state.phone.ssid ? (hotspot?.dnsName || 'studio.test') + (engine.state.phone.authenticatedUser ? '/status' : '/login') : 'google.com'), button('+', () => navigate('google')), button('2', () => navigate('tabs'))); content.append(toolbar);
+            if (!engine.state.phone.ssid || !hotspot) {
+                const error = element('div', 'ch4-browser-error'); error.append(element('h3', '', engine.state.phone.ssid ? 'Situs ini tidak dapat dijangkau' : 'Tidak ada koneksi internet'), element('p', '', engine.state.phone.ssid ? 'Periksa pengaturan HotSpot pada router.' : 'Hubungkan HP ke Wi-Fi, lalu muat ulang halaman ini.'), element('small', '', engine.state.phone.ssid ? 'ERR_CONNECTION_REFUSED' : 'ERR_INTERNET_DISCONNECTED'));
+                if (!engine.state.phone.ssid) error.append(button('Buka Wi-Fi', () => navigate('scanning'))); content.append(error);
+            }
             else {
-                const portal = element('div', 'practice-mikrotik'); portal.append(element('strong', '', 'MikroTik'));
-                const parsed = new DOMParser().parseFromString(engine.state.files.routerHtml || '', 'text/html'); const heading = parsed.querySelector('h1'); if (heading) portal.append(element('h2', '', heading.textContent));
+                const portal = element('div', 'ch4-default-portal'), wrap = element('div', 'ch4-default-portal__wrap'); wrap.append(element('div', 'ch4-default-portal__logo', 'MikroTik'));
+                const parsed = new DOMParser().parseFromString(engine.state.files.routerHtml || '', 'text/html'); const heading = parsed.querySelector('h1'); if (heading) wrap.append(element('h3', '', heading.textContent));
                 if (engine.state.phone.authenticatedUser) {
                     const user = engine.state.tables.users.find((row) => row.name === engine.state.phone.authenticatedUser), profile = engine.state.tables.profiles.find((row) => row.name === user?.profile);
-                    portal.append(element('p', '', 'Login berhasil\nUser: ' + user?.name + '\nProfile: ' + user?.profile + '\nShared Users: ' + (profile?.sharedUsers || 1) + '\nRate Limit rx/tx: ' + (profile?.rateLimit || 'unlimited')), button('Log out', () => { change(() => { engine.state.phone.authenticatedUser = ''; }); renderPhone(); }));
+                    const details = element('p', '', 'Login berhasil\nUser: ' + user?.name + '\nProfile: ' + user?.profile + '\nShared Users: ' + (profile?.sharedUsers || 1) + '\nRate Limit rx/tx: ' + (profile?.rateLimit || 'unlimited')); details.style.whiteSpace = 'pre-line'; wrap.append(details, button('Log out', () => { change(() => { engine.state.phone.authenticatedUser = ''; }); renderPhone(); }));
                 } else {
-                    portal.append(element('p', '', 'Please log on to use the internet hotspot service'));
+                    wrap.append(element('p', 'ch4-default-portal__info', 'Please log in to use the internet hotspot service'));
                     const username = element('input'), password = element('input'), errorNode = element('p'); username.placeholder = 'Username'; username.setAttribute('aria-label', 'Username HotSpot'); password.type = 'password'; password.placeholder = 'Password'; password.setAttribute('aria-label', 'Password HotSpot');
-                    portal.append(username, password, button('Connect', () => { const name = username.value, pass = password.value; load('Memuat halaman…', () => { try { change(() => { engine.loginPhone(name, pass); if (certification) { engine.state.tests.portalUsers ||= {}; engine.state.tests.portalUsers[engine.state.phone.authenticatedUser.toLowerCase()] = true; } }); renderPhone(); } catch (error) { renderPhone(); notice(error.message); } }); }), errorNode);
+                    const userField = element('label', 'ch4-default-portal__field'), passField = element('label', 'ch4-default-portal__field'); userField.append(element('span', '', '♙'), username); passField.append(element('span', '', '⚿'), password);
+                    wrap.append(userField, passField, button('Connect', () => { const name = username.value, pass = password.value; load('Memuat halaman…', () => { try { change(() => { engine.loginPhone(name, pass); if (certification) { engine.state.tests.portalUsers ||= {}; engine.state.tests.portalUsers[engine.state.phone.authenticatedUser.toLowerCase()] = true; } }); renderPhone(); } catch (error) { renderPhone(); notice(error.message); } }); }), errorNode);
                 }
-                portal.append(element('small', '', 'Powered by MikroTik RouterOS')); content.append(portal);
+                wrap.append(element('p', 'ch4-default-portal__powered', 'Powered by MikroTik RouterOS')); portal.append(wrap); content.append(portal);
             }
         }
-        const nav = element('div', 'practice-phone-nav'); nav.append(button('‹', () => navigate(phoneScreen === 'browser' ? 'wifi' : 'home')), button('○', () => navigate('home')), button('Wi-Fi', () => navigate('scanning'))); frame.append(nav); phone.append(frame);
+        const nav = element('nav', 'ch4-phone-navigation'); nav.setAttribute('aria-label', 'Navigasi HP'); nav.append(button('‹', () => navigate(phoneScreen === 'browser' ? 'wifi' : 'home')), button('○', () => navigate('home')), button('Wi-Fi', () => navigate('scanning'))); frame.append(nav); phone.append(frame);
     };
     root.querySelector('[data-pc-toolbar]').hidden = false;
     const taskbar = root.querySelector('[data-pc-toolbar]');
@@ -966,23 +1117,37 @@
     }
     submitControl.addEventListener('click', () => { if (configurationStarted && !submitted) confirmDialog.showModal(); });
     document.querySelector('[data-submit-cancel]').addEventListener('click', () => confirmDialog.close());
-    const showResult = (result) => {
-        submitted = true; submitControl.hidden = true; root.inert = true; window.clearTimeout(phoneTimer);
+    const showResult = (result, finalized = true) => {
+        if (finalized) { submitted = true; submitControl.hidden = true; root.inert = true; window.clearTimeout(phoneTimer); }
         resultDialog.classList.toggle('is-correct', result.correct);
-        document.querySelector('[data-result-title]').textContent = certification ? (result.correct ? 'Benar! Seluruh konfigurasi sesuai.' : result.errors.length + ' kesalahan ditemukan.') : result.correct ? 'Benar! Misi selesai.' : 'Konfigurasi belum sesuai.';
-        document.querySelector('[data-result-description]').textContent = certification ? (result.correct ? 'Seluruh kebutuhan jaringan Kantor Nusantara dan pengujian telah terpenuhi.' : 'Periksa rincian setiap bagian berikut. Jumlah kesalahan: ' + result.errors.length + '.') : result.correct ? 'Kebutuhan studi kasus sudah terpenuhi. Kamu bisa melanjutkan dengan soal acak yang berbeda.' : 'Berikut bagian yang perlu diperbaiki. Coba lagi untuk mengerjakan studi kasus baru.';
+        document.querySelector('[data-result-title]').textContent = certification ? (result.correct ? finalized ? 'Ujian selesai! Seluruh konfigurasi sesuai.' : 'Konfigurasi sudah benar.' : result.errors.length + ' bagian perlu diperbaiki.') : result.correct ? 'Benar! Misi selesai.' : 'Konfigurasi belum sesuai.';
+        document.querySelector('[data-result-description]').textContent = certification ? (result.correct ? finalized ? 'Seluruh kebutuhan jaringan Kantor Nusantara dan pengujian telah terpenuhi.' : 'Semua pemeriksaan lolos. Konfirmasi sekali lagi untuk menyelesaikan ujian dan mendapatkan sertifikat.' : 'Perbaiki bagian yang tercantum di bawah, lalu tekan Selesaikan konfigurasi untuk memeriksa ulang. Progresmu tetap tersimpan.') : result.correct ? 'Kebutuhan studi kasus sudah terpenuhi. Kamu bisa melanjutkan dengan soal acak yang berbeda.' : 'Berikut bagian yang perlu diperbaiki. Coba lagi untuk mengerjakan studi kasus baru.';
         const list = document.querySelector('[data-result-errors]'); list.hidden = result.correct; list.replaceChildren(...result.errors.map((message) => element('li', '', message)));
-        const certificateLink = document.querySelector('[data-certification-print]'); if (certificateLink) certificateLink.hidden = !result.correct;
+        const certificateLink = document.querySelector('[data-certification-print]'); if (certificateLink) certificateLink.hidden = !finalized || !result.correct;
+        if (certification) {
+            document.querySelector('[data-result-fix]').hidden = finalized || result.correct;
+            document.querySelector('[data-result-finalize]').hidden = finalized || !result.correct;
+            document.querySelector('[data-result-error]').textContent = '';
+        }
         confirmDialog.close(); if (!resultDialog.open) resultDialog.showModal();
+    };
+    const sendResult = async (finalize = false) => {
+        const response = await fetch(root.dataset.checkUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: JSON.stringify({ state: certification ? certificationState() : engine.snapshot(), ...(certification ? { finalize, activeDevice, savedAt: lastDraftTime = Math.max(Date.now(), lastDraftTime + 1) } : {}) }) });
+        const result = await response.json(); if (!response.ok) throw new Error(response.status === 429 ? 'Terlalu banyak pemeriksaan dalam waktu singkat. Tunggu sebentar, lalu coba lagi.' : result.message || 'Jawaban belum berhasil dikirim.');
+        showResult(result, !certification || (finalize && result.correct));
     };
     document.querySelector('[data-submit-send]').addEventListener('click', async (event) => {
         if (submitted) return;
         const control = event.currentTarget; control.disabled = true; document.querySelector('[data-submit-error]').textContent = '';
-        try {
-            const response = await fetch(root.dataset.checkUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: JSON.stringify({ state: certification ? certificationState() : engine.snapshot() }) });
-            const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Jawaban belum berhasil dikirim.'); showResult(result);
-        } catch (error) { document.querySelector('[data-submit-error]').textContent = error.message; } finally { control.disabled = false; }
+        try { await sendResult(); } catch (error) { document.querySelector('[data-submit-error]').textContent = error.message; } finally { control.disabled = false; }
     });
+    if (certification) {
+        document.querySelector('[data-result-fix]').addEventListener('click', () => resultDialog.close());
+        document.querySelector('[data-result-finalize]').addEventListener('click', async (event) => {
+            const control = event.currentTarget; control.disabled = true; document.querySelector('[data-result-error]').textContent = '';
+            try { await sendResult(true); } catch (error) { document.querySelector('[data-result-error]').textContent = error.message; } finally { control.disabled = false; }
+        });
+    }
     resultDialog.addEventListener('cancel', (event) => event.preventDefault());
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeMenu(); host.querySelector('.practice-file-menu')?.remove(); } });
     renderDesktopFile(); updateTitle(); showView(view);

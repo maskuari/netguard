@@ -7,9 +7,12 @@
     .academy-scene { position: relative; top: auto; left: auto; width: 100%; height: 100dvh; transform: none; }
     .information-dialog { width: min(540px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); transform: translate(-50%, -50%); padding: 22px; }
     .information-dialog[open] { animation-name: dialog-reveal; }
-    .welcome-scene .hero { top: 48%; width: min(94vw, 620px); }
+    .welcome-scene .hero { top: 44%; width: min(94vw, 620px); }
+    .welcome-scene .mission-card__actions { left: 8%; top: 84%; width: 84%; height: 12%; gap: 4%; }
+    .welcome-scene .mission-button { min-height: 46px; border-radius: 12px; font-size: clamp(15px, 4vw, 19px); }
+    .welcome-scene .mission-button .icon { width: 22px; height: 22px; }
     .auth-stage { top: 80px; bottom: 20px; left: 14px; right: 14px; }
-    .auth-brand { display: none; }
+    .auth-scene .auth-brand { display: none; }
     .auth-card, .auth-scene[data-mode="register"] .auth-card { top: 0; left: 0; width: 100%; height: 100%; transform: none; }
     .auth-pane { inset: 5% 7%; }
 }
@@ -124,6 +127,10 @@
     .chapter-one-scene .lab-stage[data-stage="winbox"] .simulation-monitor--classic { height: 100%; min-height: 0; }
 }
 @media (pointer: coarse) and (max-height: 599px) and (orientation: landscape) {
+    .chapter-one-scene .lab-guide [data-guide-list] > li.is-done,
+    .chapter-one-scene .lab-guide [data-task-list] > li.is-done,
+    .chapter-one-scene .lab-guide .ch2-vlan-checklist li.is-done,
+    .chapter-one-scene .lab-watermark { display: none !important; }
     .chapter-one-scene .chapter-navbar.lab-header { min-height: 45px; padding: 3px 7px; }
     .chapter-one-scene .chapter-navbar .lab-heading strong { font-size: 15px; }
     .chapter-one-scene .chapter-navbar .lab-heading > span, .chapter-one-scene .chapter-navbar .lab-heading small, .chapter-one-scene .chapter-navbar .lab-avatar, .chapter-one-scene .chapter-navbar .lab-hud > span { display: none; }
@@ -174,6 +181,11 @@
 }
 
 @media (max-width: 700px) and (orientation: portrait) {
+    .chapter-one-scene .lab-guide [data-guide-list] > li.is-done,
+    .chapter-one-scene .lab-guide [data-task-list] > li.is-done,
+    .chapter-one-scene .lab-guide .ch2-vlan-checklist li.is-done { display: none !important; }
+    .chapter-one-scene .lab-watermark { display: none; }
+    .chapter-one-scene .lab-board { height: clamp(390px, 57dvh, 590px); }
     .chapter-one-scene .lab-guide,
     .chapter-one-scene .lab-layout.is-device-stage .lab-guide,
     .ch2-scene .ch2-guide,
@@ -202,6 +214,105 @@
     .ch2-scene .ch2-guide ol { gap: 7px; margin-block: 9px; }
     .chapter-one-scene .lab-guide__feedback,
     .ch2-scene .ch2-guide__feedback { font-size: 11px; }
+
+    .chapter-one-scene .lab-guide,
+    .chapter-one-scene .lab-layout.is-device-stage .lab-guide {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        height: clamp(170px, 26dvh, 260px) !important;
+        overflow: visible !important;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+    .chapter-one-scene .lab-guide__steps,
+    .chapter-one-scene .lab-layout.is-device-stage .lab-guide__steps {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto !important;
+        padding: 8px 10px;
+        border: 1px solid #b4dbff;
+        border-radius: 16px;
+        background: #f9fcff;
+        box-shadow: 0 6px 18px #093f8824;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+    .chapter-one-scene .lab-guide__continue:not([hidden]),
+    .chapter-one-scene .lab-guide__lesson-next:not([hidden]) {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        margin: 0;
+    }
+    .chapter-one-scene > .lab-guide__continue:not([hidden]),
+    .chapter-one-scene > .lab-guide__lesson-next:not([hidden]) {
+        position: fixed;
+        z-index: 25;
+        right: max(16px, env(safe-area-inset-right));
+        bottom: max(14px, env(safe-area-inset-bottom));
+        left: max(16px, env(safe-area-inset-left));
+        width: auto;
+        min-height: 48px;
+        margin: 0;
+        box-shadow: 0 5px 0 #0756ae, 0 10px 24px #062b6480;
+    }
+    .chapter-one-scene .lab-guide [data-guide-list] > .chapter-guide-step,
+    .chapter-one-scene .lab-guide .chapter-guide-branches > li,
+    .chapter-one-scene .lab-guide li { font-size: 11px; line-height: 1.3; }
+    .chapter-one-scene .lab-guide__header { gap: 7px; padding-bottom: 5px; }
+    .chapter-one-scene .lab-guide__header > span { width: 28px; height: 28px; font-size: 17px; }
+    .chapter-one-scene .lab-guide__header small { font-size: 8px; }
+    .chapter-one-scene .lab-guide__header h2 { font-size: 14px; line-height: 1.1; }
+    .chapter-one-scene .lab-guide ol { gap: 5px; margin-block: 6px; }
+    .chapter-one-scene .lab-guide [data-guide-list] > .chapter-guide-step { padding: 6px 8px; }
+    .chapter-one-scene .lab-stage[data-stage="prep"] .task-heading { padding: 6px 9px; }
+    .chapter-one-scene .lab-stage[data-stage="prep"] .task-heading h2 { font-size: 17px; }
+    .chapter-one-scene .lab-stage[data-stage="prep"] .task-heading p { font-size: 11px; }
+    .chapter-one-scene .lab-stage[data-stage="prep"] .prep-workbench {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 6px;
+        height: 145px;
+        margin-top: 6px;
+        padding: 7px;
+    }
+    .chapter-one-scene .lab-stage[data-stage="prep"] .prep-workbench__caption { padding: 6px; }
+    .chapter-one-scene .lab-stage[data-stage="prep"] .prep-workbench__caption b { font-size: 13px; }
+    .chapter-one-scene .lab-stage[data-stage="prep"] .prep-workbench__caption span { font-size: 11px; line-height: 1.3; }
+    .chapter-one-scene .lab-stage[data-stage="prep"] .prep-tools { grid-template-columns: 1fr; gap: 5px; margin-top: 6px; }
+    .chapter-one-scene .lab-stage[data-stage="prep"] .prep-tools button { min-height: 54px; padding: 4px 8px; }
+    .chapter-one-scene .lab-stage[data-stage="prep"] .prep-tools button img { flex-basis: 43px; width: 43px; height: 42px; }
+    .chapter-one-scene .lab-stage[data-stage="prep"] .prep-action-copy { gap: 2px; }
+    .chapter-one-scene .lab-stage[data-stage="prep"] .prep-action-copy b { font-size: 12px; }
+    .chapter-one-scene .lab-stage[data-stage="prep"] .prep-action-copy small { font-size: 10px; }
+    .chapter-one-scene .chapter-dialogue__content p,
+    .chapter-one-scene .chapter-dialogue.is-quiz .chapter-dialogue__content p[data-dialogue-text] { font-size: 12px; line-height: 1.3; }
+
+    .chapter-one-scene.is-material-stage .topology-lesson,
+    .chapter-one-scene.is-material-stage .topology-lesson__content,
+    .chapter-one-scene.is-material-stage .topology-lesson__diagram,
+    .chapter-one-scene.is-material-stage .topology-lesson__routes { width: 100%; min-width: 0; box-sizing: border-box; }
+    .chapter-one-scene.is-material-stage .topology-lesson__diagram { padding: 16px 12px; }
+    .chapter-one-scene.is-material-stage .topology-lesson__router,
+    .chapter-one-scene.is-material-stage .topology-lesson__split,
+    .chapter-one-scene.is-material-stage .topology-lesson__endpoints { max-width: 100%; }
+    .chapter-one-scene.is-material-stage .topology-lesson__endpoints {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .chapter-one-scene.is-material-stage .topology-lesson__endpoints > div { min-width: 0; padding: 8px 5px; }
+    .chapter-one-scene.is-material-stage .topology-lesson__endpoints img { width: 100%; max-width: 130px; height: 64px; }
+    .chapter-one-scene.is-material-stage .topology-lesson__endpoints b,
+    .chapter-one-scene.is-material-stage .topology-lesson__endpoints small { max-width: 100%; overflow-wrap: anywhere; }
+    .chapter-one-scene.is-material-stage .topology-lesson__endpoints b { font-size: 12px; line-height: 1.25; }
+    .chapter-one-scene.is-material-stage .topology-lesson__endpoints small { font-size: 10px; }
+    .chapter-one-scene.is-material-stage .topology-lesson__routes li { min-width: 0; }
+    .chapter-one-scene.is-material-stage .topology-lesson__routes li span { min-width: 0; overflow-wrap: anywhere; }
 
     .homepage-hero { height: 400px; min-height: 400px; }
     .homepage-copy { top: 105px; left: 5%; width: 90%; text-align: center; }

@@ -11,9 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasColumn('users', 'is_teacher')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->boolean('is_teacher')->default(false)->index();
+            });
+        }
+
+        if (! Schema::hasColumn('users', 'school_group_id')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->foreignId('school_group_id')->nullable();
+            });
+        }
+
         Schema::table('users', function (Blueprint $table) {
-            $table->boolean('is_teacher')->default(false)->index();
-            $table->foreignId('school_group_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreign('school_group_id')->references('id')->on('school_groups')->nullOnDelete();
         });
     }
 

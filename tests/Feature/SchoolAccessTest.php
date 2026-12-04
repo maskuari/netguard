@@ -23,7 +23,11 @@ class SchoolAccessTest extends TestCase
         $this->actingAs($admin)->post(route('admin.teachers.store'), [
             'name' => 'Bu Guru', 'email' => 'guru@example.com', 'gender' => 'wanita',
             'school_group_id' => $group->id, 'password' => 'Password123!', 'password_confirmation' => 'Password123!',
-        ])->assertRedirect(route('admin.dashboard'));
+        ])->assertRedirect(route('admin.dashboard').'#schools')
+            ->assertSessionHas('new_teacher_credentials', [
+                'email' => 'guru@example.com',
+                'password' => 'Password123!',
+            ]);
 
         $teacher = User::query()->where('email', 'guru@example.com')->firstOrFail();
         $this->assertTrue($teacher->isTeacher());

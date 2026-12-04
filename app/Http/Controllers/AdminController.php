@@ -124,7 +124,12 @@ class AdminController extends Controller
         $teacher = new User;
         $teacher->forceFill([...$attributes, 'is_teacher' => true])->save();
 
-        return redirect()->route('admin.dashboard')->with('status', 'Akun guru berhasil dibuat.');
+        return redirect()->to(route('admin.dashboard').'#schools')
+            ->with('status', 'Akun guru berhasil dibuat.')
+            ->with('new_teacher_credentials', [
+                'email' => $teacher->email,
+                'password' => $attributes['password'],
+            ]);
     }
 
     public function update(Request $request, User $user): RedirectResponse

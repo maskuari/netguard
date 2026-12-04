@@ -256,7 +256,6 @@
         const guidePanel = document.querySelector('.lab-guide');
         document.querySelector('[data-power-pc]').hidden = stage !== 'pc';
         guidePanel.hidden = isMaterialStage;
-        const guideActions = guidePanel.querySelector('.lab-guide__steps');
         const continueAction = document.querySelector('[data-continue]');
         const lessonAction = document.querySelector('[data-lesson-next]');
         if (isMaterialStage) {
@@ -266,9 +265,10 @@
             if (!actions) { actions = document.createElement('div'); actions.className = 'lab-material-actions'; board.append(actions); }
             actions.hidden = false;
             actions.append(stage === 'lesson' ? lessonAction : continueAction);
-            guideActions.append(stage === 'lesson' ? continueAction : lessonAction);
+            guidePanel.append(stage === 'lesson' ? continueAction : lessonAction);
         } else {
-            guideActions.append(lessonAction, continueAction);
+            const guideActionHost = window.matchMedia('(max-width: 700px) and (orientation: portrait)').matches ? scene : guidePanel;
+            guideActionHost.append(lessonAction, continueAction);
             const actions = document.querySelector('.lab-material-actions'); if (actions) actions.hidden = true;
         }
         const labLayout = document.querySelector('.lab-layout');
@@ -328,6 +328,11 @@
         }
         if (stage !== 'story') {
             document.querySelector('.lab-main').scrollTo({ top: 0, behavior: 'instant' });
+            if (window.matchMedia('(max-width: 700px) and (orientation: portrait)').matches) {
+                document.querySelector('.lab-scroll').scrollTop = 0;
+                document.querySelector('.lab-board__body').scrollTop = 0;
+                guidePanel.querySelector('.lab-guide__steps').scrollTop = 0;
+            }
         }
         if (missionDialogue[stage] && !shownMissionDialogue.has(stage)) {
             shownMissionDialogue.add(stage);

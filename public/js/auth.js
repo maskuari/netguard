@@ -12,7 +12,6 @@
     const toastIcon = toast.querySelector('use');
     const loading = document.querySelector('.auth-loading');
     const loadingMessage = loading.querySelector('.auth-loading__message');
-    const forgotDialog = document.querySelector('#forgot-dialog');
     let currentMode = scene.dataset.mode;
     let switching = false;
     let queuedSwitch = null;
@@ -65,7 +64,6 @@
 
         switching = true;
         if (!keepToast) hideToast();
-        if (forgotDialog.open) forgotDialog.close();
         const outgoing = panes[currentMode];
         const incoming = panes[nextMode];
         const direction = nextMode === 'register' ? -1 : 1;
@@ -302,17 +300,5 @@
         document.querySelectorAll('[data-submit]').forEach((button) => { button.disabled = false; });
     });
 
-    document.querySelector('.forgot-password').addEventListener('click', () => {
-        hideToast();
-        forgotDialog.showModal();
-    });
-    forgotDialog.querySelectorAll('.dialog-close, .dialog-back').forEach((button) => {
-        button.addEventListener('click', () => forgotDialog.close());
-    });
-    forgotDialog.addEventListener('click', (event) => {
-        if (event.target !== forgotDialog) return;
-        const bounds = forgotDialog.getBoundingClientRect();
-        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) forgotDialog.close();
-    });
     document.querySelector('.toast__close').addEventListener('click', hideToast);
 })();

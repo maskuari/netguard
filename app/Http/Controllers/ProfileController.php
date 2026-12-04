@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CertificationAttempt;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -54,6 +55,9 @@ class ProfileController extends Controller
             ])->save();
             if (Schema::hasTable('practice_attempts')) {
                 $user->practiceAttempts()->delete();
+            }
+            if (Schema::hasTable('certification_attempts')) {
+                CertificationAttempt::query()->where('user_id', $user->id)->delete();
             }
         });
 

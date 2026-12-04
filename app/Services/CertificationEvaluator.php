@@ -48,7 +48,8 @@ class CertificationEvaluator
             }
         }
         foreach (['internet' => 'ether1', 'switch' => 'ether2'] as $connection => $port) {
-            if (data_get($physical, 'connections.'.$connection) !== $port) {
+            $connectedPort = data_get($physical, 'connections.'.$connection);
+            if ($connectedPort !== null && $connectedPort !== '' && $connectedPort !== $port) {
                 $errors[] = 'Topologi hAP - kabel '.$connection.' harus pada '.$port.'.';
             }
         }

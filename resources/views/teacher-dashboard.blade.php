@@ -10,7 +10,7 @@
     <main class="admin-main teacher-dashboard">
         <header class="admin-page-heading">
             <div><p class="admin-eyebrow">NETGUARD ACADEMY · GURU</p><h1>{{ $teacher->schoolGroup->name }}</h1><p class="admin-page-description">Pantau siswa yang mendaftar dengan token sekolah ini.</p></div>
-            <form action="{{ route('logout') }}" method="post">@csrf<button class="admin-button admin-button--secondary" type="submit">Keluar</button></form>
+            <nav class="admin-actions" aria-label="Navigasi guru"><a class="admin-button admin-button--primary" href="{{ route('homepage') }}">Buka website game</a><form action="{{ route('logout') }}" method="post">@csrf<button class="admin-button admin-button--secondary" type="submit">Keluar</button></form></nav>
         </header>
         <section class="admin-stats" aria-label="Ringkasan siswa">
             <article class="admin-stat"><span class="admin-stat__label">Akun siswa</span><strong class="admin-stat__value">{{ $totalStudents }}</strong></article>

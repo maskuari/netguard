@@ -49,6 +49,9 @@
     </section>
     <section class="admin-card" id="schools" aria-labelledby="schools-title">
         <div class="admin-card__heading"><div><h2 id="schools-title">Sekolah dan guru</h2><p>Token sekolah bersifat opsional saat siswa mendaftar.</p></div></div>
+        @if (session('new_teacher_credentials'))
+            <div class="admin-teacher-credentials" role="status"><strong>Login guru baru — salin sekarang</strong><span>Email: <code>{{ session('new_teacher_credentials.email') }}</code></span><span>Password: <code>{{ session('new_teacher_credentials.password') }}</code></span><small>Password hanya ditampilkan sekali setelah akun dibuat.</small></div>
+        @endif
         <div class="admin-summary-grid">
             <div><h3>Token sekolah</h3><form action="{{ route('admin.schools.store') }}" method="post" class="admin-form-grid">@csrf
                 <label class="admin-field">Nama sekolah<input name="name" required maxlength="255" placeholder="SMKN 1 Amuntai"></label>
@@ -61,11 +64,11 @@
                 <label class="admin-field">Email guru<input name="email" type="email" required maxlength="255"></label>
                 <label class="admin-field">Sekolah<select name="school_group_id" required><option value="">Pilih sekolah</option>@foreach ($schoolGroups as $group)<option value="{{ $group->id }}">{{ $group->name }}</option>@endforeach</select></label>
                 <label class="admin-field">Jenis kelamin<select name="gender" required><option value="pria">Pria</option><option value="wanita">Wanita</option></select></label>
-                <label class="admin-field">Password<input name="password" type="password" required minlength="8"></label>
-                <label class="admin-field">Ulangi password<input name="password_confirmation" type="password" required minlength="8"></label>
+                <label class="admin-field">Password<input name="password" type="text" autocomplete="off" spellcheck="false" required minlength="8"></label>
+                <label class="admin-field">Ulangi password<input name="password_confirmation" type="text" autocomplete="off" spellcheck="false" required minlength="8"></label>
                 <button class="admin-button admin-button--primary" type="submit">Buat akun guru</button>
             </form>
-            <div class="admin-school-list">@forelse ($teachers as $teacher)<p><strong>{{ $teacher->name }}</strong><span>{{ $teacher->schoolGroup?->name ?? 'Tanpa sekolah' }}</span></p>@empty<p>Belum ada akun guru.</p>@endforelse</div></div>
+            <div class="admin-school-list">@forelse ($teachers as $teacher)<p><strong>{{ $teacher->name }}</strong><span>{{ $teacher->email }}</span><span>{{ $teacher->schoolGroup?->name ?? 'Tanpa sekolah' }}</span></p>@empty<p>Belum ada akun guru.</p>@endforelse</div></div>
         </div>
     </section>
     <div class="admin-summary-grid">
@@ -98,8 +101,8 @@
                 <label class="admin-field">Jenis kelamin<select name="gender" required><option value="">Pilih jenis kelamin</option><option value="pria" @selected(old('gender') === 'pria')>Pria</option><option value="wanita" @selected(old('gender') === 'wanita')>Wanita</option></select></label>
                 <label class="admin-field">Status akun<select name="is_active"><option value="1" @selected(old('is_active', '1') === '1')>Aktif</option><option value="0" @selected(old('is_active') === '0')>Nonaktif</option></select></label>
                 <label class="admin-field admin-field--wide">Sekolah (opsional)<select name="school_group_id"><option value="">Tanpa sekolah</option>@foreach ($schoolGroups as $group)<option value="{{ $group->id }}" @selected(old('school_group_id') == $group->id)>{{ $group->name }}</option>@endforeach</select></label>
-                <label class="admin-field">Password<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
-                <label class="admin-field">Ulangi password<input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password"></label>
+                <label class="admin-field">Password<input type="text" name="password" required minlength="8" autocomplete="off" spellcheck="false"></label>
+                <label class="admin-field">Ulangi password<input type="text" name="password_confirmation" required minlength="8" autocomplete="off" spellcheck="false"></label>
             </div>
             <p class="admin-help">Akun baru memulai Adventure dari 0/5 chapter.</p>
             <div class="admin-actions"><button class="admin-button admin-button--secondary" type="button" data-close-dialog>Batal</button><button class="admin-button admin-button--primary" type="submit">Buat akun</button></div>

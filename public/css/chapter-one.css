@@ -861,10 +861,13 @@
     }
 }
 
-/* Scale down all rotating equipment illustrations while preserving character sizing. */
+/* Keep the dialogue equipment within the available space without changing the character portraits. */
 .chapter-dialogue .chapter-dialogue__equipment { width: min(82vw, 1000px) !important; height: min(48vh, 470px) !important; }
 @media (max-width: 680px) {
     .chapter-dialogue .chapter-dialogue__equipment { width: 82vw !important; height: 34vh !important; }
+    .chapter-dialogue .chapter-dialogue__equipment img { transform: scale(1.35); }
+    .chapter-dialogue .chapter-dialogue__equipment img[alt="MikroTik hAP"],
+    .chapter-dialogue .chapter-dialogue__equipment img[alt="MikroTik hEX"] { transform: scale(2.2); }
 }
 
 /* Hide the extra stage navigation; the mission board already shows the active task. */

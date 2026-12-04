@@ -31,7 +31,8 @@ Route::post('/profile/reset-progress', [ProfileController::class, 'resetProgress
 Route::view('/adventure', 'adventure')->middleware(['auth', 'active'])->name('adventure');
 Route::get('/certification', [CertificationController::class, 'show'])->middleware(['auth', 'active'])->name('certification');
 Route::get('/certification/sertifikat', [CertificationController::class, 'certificate'])->middleware(['auth', 'active'])->name('certification.certificate');
-Route::post('/certification/{attempt}/check', [CertificationController::class, 'check'])->middleware(['auth', 'active', 'throttle:10,1'])->name('certification.check');
+Route::post('/certification/{attempt}/check', [CertificationController::class, 'check'])->middleware(['auth', 'active', 'throttle:120,1'])->name('certification.check');
+Route::post('/certification/{attempt}/save', [CertificationController::class, 'save'])->middleware(['auth', 'active', 'throttle:600,1'])->name('certification.save');
 Route::get('/practice', [PracticeController::class, 'show'])->middleware(['auth', 'active'])->name('practice');
 Route::post('/practice/{attempt}/check', [PracticeController::class, 'check'])->middleware(['auth', 'active', 'throttle:20,1'])->name('practice.check');
 Route::get('/adventure/chapter-1', [ChapterOneController::class, 'show'])->middleware(['auth', 'active'])->name('chapter.one');

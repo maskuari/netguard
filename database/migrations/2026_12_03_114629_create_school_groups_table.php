@@ -12,6 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('school_groups', function (Blueprint $table) {
+            $table->engine = 'InnoDB';
             $table->id();
             $table->string('name');
             $table->string('token', 64)->unique();

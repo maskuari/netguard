@@ -132,6 +132,12 @@
 .practice-wire-tools { display: flex; gap: 10px; padding-top: 15px; }
 .practice-wire-tools button { padding: 8px 12px; border: 1px solid #a1c5e2; background: #eaf7ff; border-radius: 6px; }
 .practice-phone-screen { display: grid; place-items: center; padding: 20px; background: #e5f0f8; }
+.practice-phone-screen .ch4-phone { height: min(700px, calc(100% - 20px)); margin: 0 auto; }
+.practice-phone-screen .ch4-phone-home { min-height: 100%; }
+.practice-phone-screen .ch4-address-bar > span:nth-of-type(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.practice-phone-screen .ch4-default-portal__field > span { position: absolute; top: 11px; left: 13px; color: #6c737c; font-size: 20px; }
+.practice-phone-screen .ch4-default-portal__wrap > p { white-space: pre-line; }
+@media (max-width: 700px) { .practice-phone-screen { padding: 8px; }.practice-phone-screen .ch4-phone { width: min(360px, 100%); height: min(680px, 100%); } }
 .practice-phone { display: flex; flex-direction: column; width: min(360px, 100%); height: min(610px, 100%); min-height: 450px; overflow: hidden; border: 8px solid #1d2c3b; border-radius: 38px; background: #f7f9fc; color: #1f2d3d; font: 14px Arial, sans-serif; }
 .practice-phone-status { display: flex; justify-content: space-between; padding: 15px 20px; font-size: 12px; }
 .practice-phone-content { flex: 1; min-height: 0; padding: 18px; overflow: auto; }

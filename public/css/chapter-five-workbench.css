@@ -153,6 +153,8 @@
 .ch5-cable-choice small { color: #66839d; font-size: 12px; }
 .ch5-cable-choice.is-selected { border-color: #f8b827; box-shadow: 0 0 0 3px #f8b82733; }
 .ch5-cable-choice.is-connected { border-color: #67c99a; background: #effdf5; cursor: default; }
+.ch5-cable-remove { justify-self: start; margin-top: -5px; padding: 5px 9px; border: 1px solid #e6b8b8; border-radius: 7px; background: #fff6f6; color: #a33333; font-size: 12px; cursor: pointer; }
+.ch5-cable-remove:hover, .ch5-cable-remove:focus-visible { background: #ffe7e7; border-color: #c95c5c; }
 .ch5-connection-stage .pc-lan-workbench { flex: 1; min-height: 0; }
 .ch5-connection-stage .pc-lan-computer__image { width: min(100%, 300px, calc((100dvh - 350px) / 1.5)); }
 .ch5-login-stage { display: flex; flex: 1; min-height: 0; padding: 18px; background: linear-gradient(145deg, #5be8ff, #0c69dc 58%, #063475); }

@@ -31,6 +31,9 @@
         <button class="nav-link" type="button" {{ $panelAttribute }}="resources" aria-haspopup="dialog" aria-controls="{{ $dialogId }}"><svg class="icon" aria-hidden="true"><use href="#navbar-book"/></svg><span>Materi Rujukan</span></button>
         @if ($account)
             <button class="nav-link" type="button" data-open-settings aria-haspopup="dialog" aria-controls="game-settings-dialog"><svg class="icon" aria-hidden="true"><use href="#navbar-settings"/></svg><span>Pengaturan</span></button>
+            @if ($account->isAdmin() || $account->isTeacher())
+                <a class="nav-link" href="{{ route($account->isAdmin() ? 'admin.dashboard' : 'teacher.dashboard') }}"><svg class="icon" aria-hidden="true"><use href="#navbar-user"/></svg><span>Panel {{ $account->isAdmin() ? 'Admin' : 'Guru' }}</span></a>
+            @endif
         @else
             <button class="nav-link" type="button" {{ $panelAttribute }}="help" aria-haspopup="dialog" aria-controls="{{ $dialogId }}"><svg class="icon" aria-hidden="true"><use href="#navbar-help"/></svg><span>Bantuan</span></button>
         @endif
@@ -51,6 +54,9 @@
                     <span>Buka Profil &amp; Pengaturan</span>
                     <svg class="icon homepage-account__profile-arrow" aria-hidden="true"><use href="#navbar-chevron"/></svg>
                 </a>
+                @if ($account->isAdmin() || $account->isTeacher())
+                    <a class="homepage-account__profile-link" href="{{ route($account->isAdmin() ? 'admin.dashboard' : 'teacher.dashboard') }}"><svg class="icon" aria-hidden="true"><use href="#navbar-user"/></svg><span>Buka Panel {{ $account->isAdmin() ? 'Admin' : 'Guru' }}</span><svg class="icon homepage-account__profile-arrow" aria-hidden="true"><use href="#navbar-chevron"/></svg></a>
+                @endif
                 <form action="{{ route('logout') }}" method="post" data-logout>@csrf<button type="submit"><svg class="icon" aria-hidden="true"><use href="#navbar-logout"/></svg>Keluar</button></form>
             </div>
         </div>

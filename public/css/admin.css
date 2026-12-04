@@ -322,6 +322,14 @@ button:disabled { cursor: wait; opacity: .65; }
 .admin-school-list p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border: 1px solid #d8e5f1; border-radius: 9px; background: #f7fbff; }
 .admin-school-list code { padding: 4px 7px; border-radius: 5px; color: #0754a8; background: #e1efff; font-weight: 800; }
 .admin-school-list span { color: #52708b; font-size: 12px; }
+.admin-teacher-credentials { display: grid; gap: 8px; margin-bottom: 20px; padding: 16px 18px; border: 1px solid #6bb9e9; border-left: 5px solid #0875d1; border-radius: 12px; color: #153d66; background: #e7f5ff; }
+.admin-teacher-credentials strong { font-size: 14px; }
+.admin-teacher-credentials span { font-size: 13px; }
+.admin-teacher-credentials code { display: inline-block; padding: 5px 8px; border: 1px solid #b8d9f0; border-radius: 6px; background: #fff; font-size: 13px; user-select: all; }
+.admin-teacher-credentials small { color: #526f8e; }
+.admin-school-list p > span:first-of-type { overflow-wrap: anywhere; }
+.teacher-dashboard .admin-page-heading .admin-actions { justify-content: flex-end; }
+@media (max-width: 480px) { .admin-topbar__actions > a { display: inline-flex; } .admin-topbar__actions > a span { display: none; } .teacher-dashboard .admin-page-heading .admin-actions { justify-content: flex-start; } }
 #schools .admin-summary-grid { align-items: start; }
 #schools .admin-summary-grid > div { min-width: 0; }
 #schools h3 { margin: 0 0 14px; color: #12375d; }

@@ -65,7 +65,6 @@
                                 </div>
                                 <div class="login-options" data-reveal>
                                     <label class="remember-me"><input type="checkbox" name="remember" checked><span class="remember-me__box"><svg class="icon" aria-hidden="true"><use href="#auth-check"/></svg></span><span>Ingat saya</span></label>
-                                    <button class="text-link forgot-password" type="button" aria-haspopup="dialog" aria-controls="forgot-dialog">Lupa password?</button>
                                 </div>
                                 </div>
                                 <button class="button button--primary auth-submit" type="submit" data-submit data-reveal disabled><svg class="icon" aria-hidden="true"><use href="#auth-gamepad"/></svg><span>Login</span></button>
@@ -122,10 +121,5 @@
             <noscript><p class="auth-noscript">Aktifkan JavaScript untuk menggunakan form dan animasi. <a href="{{ $mode === 'login' ? route('register') : route('login') }}">{{ $mode === 'login' ? 'Buka Register' : 'Buka Login' }}</a></p></noscript>
         </div>
 
-        <dialog class="information-dialog" id="forgot-dialog" aria-labelledby="forgot-title" aria-describedby="forgot-description">
-            <button class="dialog-close" type="button" aria-label="Tutup panel"><svg class="icon" aria-hidden="true"><use href="#auth-close"/></svg></button>
-            <div class="dialog-heading"><span class="dialog-emblem"><svg class="icon" aria-hidden="true"><use href="#auth-lock"/></svg></span><p class="eyebrow">NETGUARD ACADEMY</p><h2 id="forgot-title">Lupa password?</h2><p id="forgot-description">Pemulihan password belum tersedia. Silakan hubungi pengelola NetGuard Academy untuk bantuan akun.</p></div>
-            <button class="button button--primary dialog-back" type="button">Kembali ke Login</button>
-        </dialog>
     </body>
 </html>

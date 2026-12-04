@@ -157,7 +157,6 @@
 .remember-me input:checked + .remember-me__box .icon { opacity: 1; transform: scale(1); }
 .remember-me input:focus-visible + .remember-me__box { outline: 3px solid #003da6; outline-offset: 4px; }
 .text-link { display: inline; padding: 0; border: 0; color: #0066ff; background: none; font: inherit; text-underline-offset: .15em; transition: color .2s ease; }
-.forgot-password { text-decoration: underline; white-space: nowrap; }
 
 .auth-submit { position: absolute; top: 73%; left: 7%; right: 7%; width: 86%; height: 11.3%; padding: 0; border-radius: 2.3cqw; border-width: 1.5px; gap: 4cqw; font-size: calc(4.5 * var(--form-unit)); letter-spacing: -.025em; }
 .auth-submit > .icon { width: calc(8 * var(--form-unit)); height: calc(6.2 * var(--form-unit)); }
@@ -343,8 +342,43 @@
 }
 
 @media (orientation: portrait) and (max-width: 900px) {
-    .auth-home { top: max(2.8cqh, env(safe-area-inset-right)); left: max(3.6cqw, env(safe-area-inset-top)); }
-    .auth-stage { left: max(3cqw, env(safe-area-inset-top)); right: max(3cqw, env(safe-area-inset-bottom)); }
+    html:has(.auth-scene), body:has(.auth-scene) { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+    .auth-scene.academy-scene { position: relative; left: auto; top: auto; width: 100%; min-height: 100dvh; height: auto; overflow: visible; transform: none; }
+    .auth-scene .auth-background, .auth-scene .auth-atmosphere { position: fixed; }
+    .auth-scene .auth-home { position: relative; top: auto; left: auto; margin: max(15px, env(safe-area-inset-top)) 16px 0; padding: 10px 16px; font-size: 14px; }
+    .auth-scene .auth-stage { position: relative; inset: auto; display: grid; gap: 8px; width: min(520px, calc(100% - 28px)); margin: 8px auto 28px; perspective: none; }
+    .auth-scene .auth-brand { position: relative; inset: auto; display: flex; width: 100%; height: 120px; transform: none; }
+    .auth-scene[data-mode="register"] .auth-brand { transform: none; }
+    .auth-scene .auth-brand__image { max-width: 100%; max-height: 120px; animation: none; }
+    .auth-scene .auth-card, .auth-scene[data-mode="register"] .auth-card { position: relative; inset: auto; width: 100%; height: auto; transform: none; }
+    .auth-scene .auth-card__surface { height: auto; container-type: inline-size; border-radius: 22px; box-shadow: 0 14px 40px #092c6050; }
+    .auth-scene .auth-pane { position: relative; inset: auto; --form-unit: 4px; }
+    .auth-scene .auth-form, .auth-scene .auth-form--register { display: grid; grid-template-rows: auto auto auto auto; gap: 18px; height: auto; padding: 24px 22px 21px; }
+    .auth-scene .auth-heading, .auth-scene .auth-form--register .auth-heading { position: static; grid-template-columns: 40px minmax(0, 1fr); gap: 11px; }
+    .auth-scene .auth-heading__icon, .auth-scene .auth-form--register .auth-heading__icon { width: 40px; height: 40px; margin: 2px 0 0; }
+    .auth-scene .auth-heading h1, .auth-scene .auth-form--register .auth-heading h1 { margin: 0 0 3px; font-size: 29px; }
+    .auth-scene .auth-heading h2, .auth-scene .auth-form--register .auth-heading h2 { font-size: 15px; }
+    .auth-scene .auth-heading p, .auth-scene .auth-form--register .auth-heading p { display: block; margin: 6px 0 0; font-size: 12px; }
+    .auth-scene .auth-fields-scroll, .auth-scene .auth-form--register .auth-fields-scroll { min-height: 0; max-height: none; margin: 0; padding: 0; overflow: visible; }
+    .auth-scene .auth-fields, .auth-scene .auth-form--register .register-fields { position: static; display: grid; grid-template-rows: none; height: auto; gap: 11px; }
+    .auth-scene .auth-input, .auth-scene .auth-form--register .auth-input { flex: none; height: 50px; min-height: 50px; gap: 10px; padding-inline: 13px; border-radius: 11px; }
+    .auth-scene .auth-input > .icon, .auth-scene .password-toggle .icon { width: 20px; height: 20px; }
+    .auth-scene .auth-input input, .auth-scene .auth-form--register .auth-input input { font-size: 16px; }
+    .auth-scene .password-toggle { width: 34px; }
+    .auth-scene .login-options { position: static; height: auto; margin-top: 15px; font-size: 13px; }
+    .auth-scene .remember-me { gap: 8px; }
+    .auth-scene .remember-me__box { width: 19px; height: 19px; border-radius: 5px; }
+    .auth-scene .auth-submit, .auth-scene .auth-form--register .auth-submit { position: static; width: 100%; height: 52px; min-height: 52px; border-radius: 12px; font-size: 17px; }
+    .auth-scene .auth-submit > .icon { width: 27px; height: 23px; }
+    .auth-scene .auth-switch-row, .auth-scene .auth-form--register .auth-switch-row { position: static; min-height: 0; padding: 14px 0 0; gap: 5px; font-size: 13px; }
+    .auth-scene .auth-gender { flex: none; }
+    .auth-scene .auth-gender legend { margin-bottom: 7px; font-size: 12px; }
+    .auth-scene .auth-gender__choices { min-height: 50px; gap: 9px; }
+    .auth-scene .auth-gender__option { gap: 8px; padding: 6px 10px; border-radius: 10px; font-size: 13px; }
+    .auth-scene .auth-gender__avatar { width: 28px; }
+    .auth-scene .desktop-break { display: none; }
+    .auth-scene.is-swapping .auth-stage { pointer-events: auto; }
+    .auth-scene .auth-toast { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); width: min(440px, calc(100% - 24px)); transform: translateX(-50%); }
 }
 
 @media (hover: hover) and (pointer: fine) {
