@@ -44,13 +44,16 @@
             <p class="profile-flash" role="status">{{ session('status') }}</p>
         @endif
 
+        @if ($student->canManageOwnProgress())
+            <section class="profile-section profile-staff-controls"><div class="profile-section-heading"><div><span class="profile-eyebrow">{{ $student->isAdmin() ? 'KONTROL ADMIN' : 'KONTROL GURU' }}</span><h2>Atur progres akun saya</h2><p>Pilih progres penuh atau reset untuk mencoba pembelajaran dari awal.{{ $student->isAdmin() ? ' Admin juga dapat menentukan chapter yang dibuka.' : '' }}</p></div><button class="profile-button profile-button--primary" type="button" data-open-settings>Atur progres</button></div></section>
+        @endif
         <section class="profile-hero" aria-labelledby="profile-title">
             <div class="profile-identity-summary">
                 <img src="{{ asset($student->profileAvatarPath()) }}" alt="Avatar {{ $student->name }}" width="80" height="80">
                 <div><span class="profile-eyebrow">PROFIL PETUALANG</span><h1 id="profile-title">{{ $student->name }}</h1><p>{{ $student->email }}</p><a class="profile-identity-edit" href="#profile-edit-title">Edit profil <span aria-hidden="true">&nearr;</span></a></div>
             </div>
             <div class="profile-hero-stat"><span>Adventure</span><strong>{{ $completedChapters }}<small> / 5 CP</small></strong><span>{{ $student->adventureProgressPercentage() }}% selesai</span></div>
-            <div class="profile-hero-stat"><span>Rata-rata Practice</span><strong>{{ $practiceAverage !== null ? number_format($practiceAverage, 0) : '—' }}<small>{{ $practiceAverage !== null ? ' / 100' : '' }}</small></strong><span>{{ $practiceAttemptCount }} percobaan</span></div>
+            <div class="profile-hero-stat"><span>{{ $student->canManageOwnProgress() ? 'Nilai Practice' : 'Rata-rata Practice' }}</span><strong>{{ $practiceAverage !== null ? number_format($practiceAverage, 0) : '—' }}<small>{{ $practiceAverage !== null ? ' / 100' : '' }}</small></strong><span>{{ $practiceAttemptCount }} percobaan</span></div>
         </section>
 
         <section class="profile-section profile-chapters" aria-labelledby="profile-progress-title">

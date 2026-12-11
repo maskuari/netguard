@@ -705,6 +705,7 @@
             openDialogue([{ speaker: 'teacher', text: explanation }], null, {
                 image: button.querySelector('img').src,
                 name: button.querySelector('b').textContent,
+                device: button.dataset.device,
             });
             setFeedback(visitedDevices.size + ' dari 7 alat sudah dikenali.', 'success');
             if (visitedDevices.size === 7) showContinue('topologyLesson', 'Lihat topologi jaringan →');

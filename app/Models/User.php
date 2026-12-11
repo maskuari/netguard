@@ -13,7 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password', 'gender', 'school_group_id'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'teacher_login_password'])]
 class User extends Authenticatable
 {
     public const int ADVENTURE_CHAPTER_COUNT = 5;
@@ -31,6 +31,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'teacher_login_password' => 'encrypted',
             'completed_adventure_chapters' => 'integer',
             'is_admin' => 'boolean',
             'is_teacher' => 'boolean',
@@ -39,6 +40,7 @@ class User extends Authenticatable
             'practice_score' => 'integer',
             'certification_score' => 'integer',
             'certification_completed_at' => 'datetime',
+            'staff_progress_initialized_at' => 'datetime',
         ];
     }
 
@@ -50,6 +52,27 @@ class User extends Authenticatable
     public function isTeacher(): bool
     {
         return (bool) $this->is_teacher;
+    }
+
+    public function canManageOwnProgress(): bool
+    {
+        return $this->isAdmin() || $this->isTeacher();
+    }
+
+    public function initializeStaffProgress(): void
+    {
+        if (! $this->canManageOwnProgress() || $this->staff_progress_initialized_at !== null) {
+            return;
+        }
+
+        self::query()->whereKey($this->id)->whereNull('staff_progress_initialized_at')->update([
+            'completed_adventure_chapters' => self::ADVENTURE_CHAPTER_COUNT,
+            'practice_score' => 100,
+            'certification_score' => 100,
+            'certification_completed_at' => now(),
+            'staff_progress_initialized_at' => now(),
+        ]);
+        $this->refresh();
     }
 
     public function schoolGroup(): BelongsTo

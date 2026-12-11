@@ -1,33 +1,34 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Progres siswa — NetGuard Academy</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
-</head>
-<body class="admin-body">
-    <main class="admin-main teacher-dashboard">
-        <header class="admin-page-heading">
-            <div><p class="admin-eyebrow">NETGUARD ACADEMY · GURU</p><h1>{{ $teacher->schoolGroup->name }}</h1><p class="admin-page-description">Pantau siswa yang mendaftar dengan token sekolah ini.</p></div>
-            <nav class="admin-actions" aria-label="Navigasi guru"><a class="admin-button admin-button--primary" href="{{ route('homepage') }}">Buka website game</a><form action="{{ route('logout') }}" method="post">@csrf<button class="admin-button admin-button--secondary" type="submit">Keluar</button></form></nav>
-        </header>
-        <section class="admin-stats" aria-label="Ringkasan siswa">
-            <article class="admin-stat"><span class="admin-stat__label">Akun siswa</span><strong class="admin-stat__value">{{ $totalStudents }}</strong></article>
-            <article class="admin-stat"><span class="admin-stat__label">Adventure selesai</span><strong class="admin-stat__value">{{ $completedStudents }}</strong><span class="admin-stat__note">5 dari 5 chapter</span></article>
-            <article class="admin-stat"><span class="admin-stat__label">Certification selesai</span><strong class="admin-stat__value">{{ $certifiedStudents }}</strong></article>
+@extends('teacher-layout')
+@section('title', 'Ringkasan Kelas')
+@section('content')
+    <section class="teacher-welcome" aria-labelledby="teacher-welcome-title">
+        <div class="teacher-welcome__copy"><span class="teacher-kicker">RUANG BELAJAR, TUMBUH BERSAMA</span><h1 id="teacher-welcome-title">Selamat datang, {{ $teacher->name }}.</h1><p>Temani langkah kecil siswa menjadi kemampuan jaringan yang nyata.</p><span class="teacher-school-tag"><svg class="admin-icon"><use href="#admin-shield"/></svg>{{ $teacher->schoolGroup->name }}</span></div>
+        <div class="teacher-token-box"><span>Token pendaftaran siswa</span><div class="admin-copy-cell"><code>{{ $teacher->schoolGroup->token }}</code><button class="admin-button admin-button--secondary admin-button--small" type="button" data-copy-value="{{ $teacher->schoolGroup->token }}">Salin token</button></div><p>Bagikan token ini agar siswa terhubung ke kelasmu.</p><span class="teacher-copy-status" data-copy-feedback role="status" aria-live="polite"></span></div>
+    </section>
+    <div class="teacher-section-heading"><div><h2>Kelas dalam angka</h2><p>Ringkasan seluruh siswa sekolah, diperbarui saat halaman dibuka.</p></div><span class="teacher-date">{{ now()->timezone('Asia/Makassar')->locale('id')->translatedFormat('d F Y') }}</span></div>
+    <section class="teacher-metrics" aria-label="Ringkasan kelas">
+        <article class="teacher-metric"><span class="teacher-metric__icon"><svg class="admin-icon"><use href="#admin-users"/></svg></span><span>Total siswa</span><strong>{{ number_format($totalStudents) }}</strong><small>{{ $recentLogins }} siswa login dalam 7 hari terakhir</small></article>
+        <article class="teacher-metric"><span class="teacher-metric__icon"><svg class="admin-icon"><use href="#admin-chart"/></svg></span><span>Rata-rata Adventure</span><strong>{{ $averageProgress }}<em>%</em></strong><small>Berdasarkan chapter yang selesai</small></article>
+        <article class="teacher-metric"><span class="teacher-metric__icon"><svg class="admin-icon"><use href="#admin-check"/></svg></span><span>Adventure tuntas</span><strong>{{ number_format($completedStudents) }}</strong><small>Siswa menyelesaikan 5 chapter</small></article>
+        <article class="teacher-metric"><span class="teacher-metric__icon"><svg class="admin-icon"><use href="#admin-shield"/></svg></span><span>Certification selesai</span><strong>{{ number_format($certifiedStudents) }}</strong><small>Siswa sudah mendapat sertifikat</small></article>
+    </section>
+    <div class="teacher-overview-grid">
+        <section class="admin-card teacher-journey" aria-labelledby="class-journey-title"><div class="admin-card__heading"><div><span class="teacher-kicker">PERJALANAN KELAS</span><h2 id="class-journey-title">Sudah sampai mana?</h2><p>Jumlah siswa menurut chapter yang sudah diselesaikan.</p></div><svg class="admin-icon"><use href="#admin-chart"/></svg></div>
+            <div class="teacher-distribution">@foreach($chapterDistribution as $chapter => $count)<div class="teacher-distribution__row"><span>{{ $chapter === 0 ? 'Belum mulai' : $chapter.' chapter' }}</span><progress value="{{ $count }}" max="{{ max(1, $totalStudents) }}" aria-label="{{ $chapter }} chapter selesai: {{ $count }} siswa"></progress><strong>{{ $count }} <small>siswa</small></strong></div>@endforeach</div>
+            <div class="teacher-practice-summary"><div><span>Rata-rata hasil Practice</span><strong>{{ $practiceAverage !== null ? number_format($practiceAverage, 1).' / 100' : 'Belum ada latihan' }}</strong></div><p>Dihitung dari seluruh percobaan Practice siswa sekolah ini.</p></div>
         </section>
-        <section class="admin-card" aria-labelledby="teacher-students-title">
-            <div class="admin-card__heading"><div><h2 id="teacher-students-title">Progres siswa</h2><p>Hanya akun yang memakai token {{ $teacher->schoolGroup->token }}.</p></div></div>
-            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Nama</th><th>Email</th><th>Adventure</th><th>Certification</th></tr></thead><tbody>
-                @forelse ($students as $student)
-                    <tr><td>{{ $student->name }}</td><td>{{ $student->email }}</td><td><div class="admin-progress"><progress value="{{ $student->completedAdventureChapters() }}" max="5" aria-label="{{ $student->name }}: {{ $student->completedAdventureChapters() }} dari 5 chapter"></progress><span>{{ $student->completedAdventureChapters() }}/5 chapter</span></div></td><td><span class="admin-status {{ $student->isCertificationCompleted() ? 'is-active' : 'is-inactive' }}">{{ $student->isCertificationCompleted() ? 'Sudah' : 'Belum' }}</span></td></tr>
-                @empty
-                    <tr><td colspan="4">Belum ada siswa yang mendaftar dengan token sekolah ini.</td></tr>
-                @endforelse
-            </tbody></table></div>
-            <div class="admin-pagination">{{ $students->links() }}</div>
+        <section class="admin-card teacher-attention" aria-labelledby="attention-title"><div class="admin-card__heading"><div><span class="teacher-kicker">LANGKAH PENDAMPINGAN</span><h2 id="attention-title">Bisa dibantu hari ini</h2><p>Pilih kelompok siswa untuk melihat daftarnya.</p></div></div>
+            <a class="teacher-attention-link" href="{{ route('teacher.students.index', ['progress' => 'not_started']) }}"><span class="teacher-attention-number">{{ $notStartedStudents }}</span><span><strong>Belum mulai Adventure</strong><small>Ajak mengenal perangkat di Chapter 1.</small></span><span aria-hidden="true">&rarr;</span></a>
+            <a class="teacher-attention-link" href="{{ route('teacher.students.index', ['progress' => 'ready_certification']) }}"><span class="teacher-attention-number">{{ $readyForCertification }}</span><span><strong>Siap menuju Certification</strong><small>Adventure tuntas, sertifikasi belum selesai.</small></span><span aria-hidden="true">&rarr;</span></a>
+            <a class="teacher-attention-link" href="{{ route('teacher.students.index', ['progress' => 'never_login']) }}"><span class="teacher-attention-number">{{ $neverLoggedIn }}</span><span><strong>Belum pernah login</strong><small>Pastikan siswa bisa masuk ke akunnya.</small></span><span aria-hidden="true">&rarr;</span></a>
+            <a class="teacher-export-link" href="{{ route('teacher.students.export') }}"><svg class="admin-icon"><use href="#admin-download"/></svg>Unduh rekap kelas (CSV)</a>
         </section>
-    </main>
-</body>
-</html>
+    </div>
+    @if($totalStudents === 0)
+        <section class="teacher-onboarding"><span class="teacher-kicker">KELAS SIAP DIMULAI</span><h2>Yuk, sambut siswa pertamamu.</h2><ol><li>Bagikan alamat website kepada siswa.</li><li>Minta siswa memilih Daftar dan memasukkan token <strong>{{ $teacher->schoolGroup->token }}</strong>.</li><li>Setelah mendaftar, akun mereka akan muncul di panel ini.</li></ol><a class="admin-button admin-button--primary" href="{{ route('homepage') }}">Kenali materi di website game &rarr;</a></section>
+    @else
+        <section class="admin-card teacher-roster" aria-labelledby="recent-students-title"><div class="admin-card__heading"><div><h2 id="recent-students-title">Siswa terbaru di kelasmu</h2><p>Buka detail untuk melihat progres dan hasil latihan.</p></div><a class="admin-button admin-button--secondary admin-button--small" href="{{ route('teacher.students.index') }}">Semua siswa &rarr;</a></div>
+            <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Siswa terbaru"><table class="admin-table"><thead><tr><th scope="col">Siswa</th><th scope="col">Adventure</th><th scope="col">Latihan Practice</th><th scope="col">Detail</th></tr></thead><tbody>@foreach($students as $student)<tr><td><a class="teacher-student-name" href="{{ route('teacher.students.show', $student) }}">{{ $student->name }}</a><small class="admin-cell-note">{{ $student->email }}</small></td><td><div class="admin-progress"><progress value="{{ $student->completedAdventureChapters() }}" max="5" aria-label="Progres {{ $student->name }}"></progress><span>{{ $student->completedAdventureChapters() }}/5 chapter</span></div></td><td>{{ $student->practice_attempts_count }} percobaan</td><td><a class="admin-button admin-button--secondary admin-button--small" href="{{ route('teacher.students.show', $student) }}">Lihat detail</a></td></tr>@endforeach</tbody></table></div>
+        </section>
+    @endif
+@endsection

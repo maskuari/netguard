@@ -50,7 +50,9 @@
                 <div class="chapter-dialogue" data-dialogue hidden role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker">
                     <div class="chapter-dialogue__portrait chapter-dialogue__portrait--teacher is-speaking" data-dialogue-teacher><img src="{{ asset($teacherPath.'menugaskan.webp') }}" alt="Pak Amat, guru TKJ" decoding="async"></div>
                     <div class="chapter-dialogue__portrait chapter-dialogue__portrait--student" data-dialogue-student><img src="{{ asset($studentPath.'bicara_santai.webp') }}" alt="{{ $student->name }}" decoding="async"></div>
-                    <div class="chapter-dialogue__equipment" data-dialogue-equipment hidden><img data-dialogue-equipment-image src="" alt="" decoding="async"></div>
+                    <div class="chapter-dialogue__equipment" data-dialogue-equipment hidden>
+                        <img data-dialogue-equipment-image src="" alt="" decoding="async">
+                    </div>
                     <div class="chapter-dialogue__card" data-dialogue-card>
 <div class="chapter-dialogue__content"><span id="dialogue-speaker" data-dialogue-speaker>PAK AMAT · GURU TKJ</span><p data-dialogue-text></p><div class="chapter-dialogue__options" data-dialogue-options role="group" aria-label="Pilihan jawaban" hidden></div><p class="chapter-dialogue__answer-feedback" data-dialogue-answer-feedback role="status" aria-live="polite" hidden></p><button class="chapter-dialogue__quiz-next" type="button" data-dialogue-quiz-next hidden>Lanjut →</button><small data-dialogue-count>1 / 6 · KLIK DI MANA SAJA UNTUK LANJUT</small></div>
                     </div>

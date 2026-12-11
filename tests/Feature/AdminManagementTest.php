@@ -23,7 +23,7 @@ class AdminManagementTest extends TestCase
     {
         $student = User::factory()->create();
         $target = User::factory()->create();
-        $parameters = str_contains($routeName, 'users.') && ! in_array($routeName, ['admin.users.store', 'admin.users.export'], true)
+        $parameters = str_contains($routeName, 'users.') && ! in_array($routeName, ['admin.users.store', 'admin.users.export', 'admin.users.index'], true)
             ? ['user' => $target] : [];
         $this->actingAs($student)->call($method, route($routeName, $parameters))->assertForbidden();
         $this->assertDatabaseCount('users', 2);
@@ -34,11 +34,43 @@ class AdminManagementTest extends TestCase
     public static function protectedEndpoints(): array
     {
         return [
+            'students' => ['GET', 'admin.users.index'], 'schools' => ['GET', 'admin.schools.index'],
+            'teachers' => ['GET', 'admin.teachers.index'], 'progress' => ['GET', 'admin.progress.index'],
+            'activity' => ['GET', 'admin.activity.index'],
             'dashboard' => ['GET', 'admin.dashboard'], 'details' => ['GET', 'admin.users.show'],
             'creation' => ['POST', 'admin.users.store'], 'update' => ['PATCH', 'admin.users.update'],
             'deletion' => ['DELETE', 'admin.users.destroy'], 'export' => ['GET', 'admin.users.export'],
             'password change' => ['PUT', 'admin.password.update'],
         ];
+    }
+
+    public function test_admin_sections_have_separate_pages_and_active_navigation(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $pages = [
+            'admin.dashboard' => ['admin-dashboard', 'Ringkasan administrasi'],
+            'admin.users.index' => ['admin-students', 'Kelola siswa'],
+            'admin.schools.index' => ['admin-schools', 'Sekolah & token pendaftaran'],
+            'admin.teachers.index' => ['admin-teachers', 'Kelola guru'],
+            'admin.progress.index' => ['admin-progress', 'Progres belajar'],
+            'admin.activity.index' => ['admin-activity', 'Riwayat aktivitas'],
+        ];
+
+        foreach ($pages as $route => [$view, $heading]) {
+            $response = $this->actingAs($admin)->get(route($route))
+                ->assertOk()->assertViewIs($view)->assertSeeText($heading);
+            $document = new \DOMDocument;
+            @$document->loadHTML($response->getContent());
+            $xpath = new \DOMXPath($document);
+            $activeLinks = $xpath->query('//nav[@class="admin-nav"]/a[@aria-current="page"]');
+            $this->assertCount(1, $activeLinks);
+            $this->assertSame(route($route), $activeLinks->item(0)->getAttribute('href'));
+        }
+
+        $this->get(route('admin.dashboard'))->assertDontSee('id="accounts"', false)
+            ->assertDontSee('id="schools"', false)->assertDontSee('id="admin-create-dialog"', false);
+        $this->get(route('admin.users.index'))->assertSee('id="accounts"', false)
+            ->assertSee('id="admin-create-dialog"', false)->assertDontSee('id="progress"', false);
     }
 
     public function test_dashboard_filters_students_and_reports_real_statistics(): void
@@ -206,7 +238,7 @@ class AdminManagementTest extends TestCase
         $admin = User::factory()->admin()->create();
         $student = User::factory()->create();
         $this->createSession($student, 'student-session');
-        $this->actingAs($admin)->delete(route('admin.users.destroy', $student), ['confirmation_email' => $student->email])->assertRedirect(route('admin.dashboard'));
+        $this->actingAs($admin)->delete(route('admin.users.destroy', $student), ['confirmation_email' => $student->email])->assertRedirect(route('admin.users.index'));
         $this->assertDatabaseMissing('users', ['id' => $student->id]);
         $this->assertDatabaseMissing('sessions', ['user_id' => $student->id]);
         $this->assertDatabaseHas('admin_activity_logs', [

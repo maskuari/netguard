@@ -4,13 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\SchoolGroup;
 use App\Models\User;
+use App\Services\AdminActivityRetention;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -32,7 +36,16 @@ class AdminController extends Controller
             $chartProgress[$chapter] = (int) ($chapterCounts[$chapter] ?? 0);
         }
 
-        return view('admin-dashboard', [
+        $view = match ($request->route()->getName()) {
+            'admin.users.index' => 'admin-students',
+            'admin.schools.index' => 'admin-schools',
+            'admin.teachers.index' => 'admin-teachers',
+            'admin.progress.index' => 'admin-progress',
+            'admin.activity.index' => 'admin-activity',
+            default => 'admin-dashboard',
+        };
+
+        return view($view, [
             'users' => $this->filteredStudents($filters)->with('schoolGroup')->latest()->paginate(15)->withQueryString(),
             'schoolGroups' => SchoolGroup::query()->withCount(['users as student_count' => fn (Builder $query) => $query->where('is_teacher', false)->where('is_admin', false)])->orderBy('name')->get(),
             'teachers' => User::query()->where('is_teacher', true)->with('schoolGroup')->orderBy('name')->get(),
@@ -47,7 +60,7 @@ class AdminController extends Controller
                 'average_practice_score' => (clone $students)->avg('practice_score'),
                 'average_certification_score' => (clone $students)->avg('certification_score'),
             ],
-            'activityLogs' => $this->activityLogs(8),
+            'activityLogs' => $this->activityLogs(50),
             'chartProgress' => $chartProgress,
         ]);
     }
@@ -107,7 +120,7 @@ class AdminController extends Controller
 
         SchoolGroup::create(['name' => trim($attributes['name']), 'token' => strtoupper(trim($attributes['token']))]);
 
-        return redirect()->route('admin.dashboard')->with('status', 'Sekolah dan token pendaftaran berhasil dibuat.');
+        return redirect()->route('admin.schools.index')->with('status', 'Sekolah dan token pendaftaran berhasil dibuat.');
     }
 
     public function storeTeacher(Request $request): RedirectResponse
@@ -122,14 +135,38 @@ class AdminController extends Controller
         ]);
 
         $teacher = new User;
-        $teacher->forceFill([...$attributes, 'is_teacher' => true])->save();
+        $teacher->forceFill([...$attributes, 'is_teacher' => true, 'teacher_login_password' => $attributes['password']])->save();
 
-        return redirect()->to(route('admin.dashboard').'#schools')
+        return redirect()->route('admin.teachers.index')
             ->with('status', 'Akun guru berhasil dibuat.')
             ->with('new_teacher_credentials', [
                 'email' => $teacher->email,
-                'password' => $attributes['password'],
             ]);
+    }
+
+    public function revealTeacherPassword(Request $request, User $teacher): JsonResponse
+    {
+        $this->authorizeAdministrator($request);
+        abort_unless($teacher->is_teacher && ! $teacher->is_admin, 404);
+        $request->validate([
+            'current_password' => ['required', 'string', 'current_password:web'],
+        ], [
+            'current_password.current_password' => 'Password admin tidak cocok. Silakan ketik kembali.',
+        ]);
+
+        try {
+            $password = $teacher->teacher_login_password;
+        } catch (DecryptException) {
+            $password = null;
+        }
+
+        if (! is_string($password) || $password === '' || ! Hash::check($password, $teacher->password)) {
+            return response()->json([
+                'message' => 'Password akun ini belum tersedia untuk ditampilkan ulang. Akun lama hanya menyimpan hash, atau password sudah berubah.',
+            ], 409)->header('Cache-Control', 'no-store, private');
+        }
+
+        return response()->json(['password' => $password])->header('Cache-Control', 'no-store, private');
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -219,7 +256,7 @@ class AdminController extends Controller
             $student->delete();
         });
 
-        return redirect()->route('admin.dashboard')->with('status', 'Akun siswa berhasil dihapus.');
+        return redirect()->route('admin.users.index')->with('status', 'Akun siswa berhasil dihapus.');
     }
 
     public function changePassword(Request $request): RedirectResponse
@@ -349,6 +386,8 @@ class AdminController extends Controller
     /** @return Collection<int, \stdClass> */
     private function activityLogs(int $limit, ?int $userId = null): Collection
     {
+        app(AdminActivityRetention::class)->pruneOncePerDay();
+
         return DB::table('admin_activity_logs')
             ->leftJoin('users as administrators', 'administrators.id', '=', 'admin_activity_logs.admin_id')
             ->select('admin_activity_logs.*', 'administrators.name as admin_name')

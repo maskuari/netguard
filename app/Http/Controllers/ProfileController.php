@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CertificationAttempt;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +23,9 @@ class ProfileController extends Controller
         return view('profile', [
             'student' => $user,
             'completedChapters' => $user->completedAdventureChapters(),
-            'practiceAverage' => $attempts instanceof HasMany ? $attempts->avg('score') : null,
+            'practiceAverage' => $user->canManageOwnProgress() && $user->practice_score !== null
+                ? $user->practice_score
+                : ($attempts instanceof HasMany ? $attempts->avg('score') : null),
             'practiceAttemptCount' => $attempts instanceof HasMany ? $attempts->count() : 0,
             'recentPracticeAttempts' => $attempts instanceof HasMany ? $attempts->latest()->limit(5)->get() : collect(),
         ]);
@@ -52,6 +55,7 @@ class ProfileController extends Controller
                 'practice_score' => null,
                 'certification_score' => null,
                 'certification_completed_at' => null,
+                ...($user->canManageOwnProgress() ? ['staff_progress_initialized_at' => now()] : []),
             ])->save();
             if (Schema::hasTable('practice_attempts')) {
                 $user->practiceAttempts()->delete();
@@ -71,5 +75,41 @@ class ProfileController extends Controller
         }
 
         return redirect()->route('adventure')->with('status', 'Semua progres belajar berhasil direset.');
+    }
+
+    public function updateStaffProgress(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless($user->canManageOwnProgress(), 403);
+        $attributes = $request->validate([
+            'mode' => ['required', Rule::in(['complete', 'chapters'])],
+            'open_chapters' => ['required_if:mode,chapters', 'integer', 'between:1,5'],
+        ]);
+        abort_if($attributes['mode'] === 'chapters' && ! $user->isAdmin(), 403);
+        $complete = $attributes['mode'] === 'complete';
+
+        DB::transaction(function () use ($user, $attributes, $complete): void {
+            $account = User::query()->lockForUpdate()->findOrFail($user->id);
+            $account->forceFill([
+                'completed_adventure_chapters' => $complete ? User::ADVENTURE_CHAPTER_COUNT : (int) $attributes['open_chapters'] - 1,
+                'practice_score' => $complete ? 100 : null,
+                'certification_score' => $complete ? 100 : null,
+                'certification_completed_at' => $complete ? now() : null,
+                'staff_progress_initialized_at' => now(),
+            ])->save();
+
+            if (! $complete) {
+                $account->practiceAttempts()->delete();
+                CertificationAttempt::query()->where('user_id', $account->id)->delete();
+            }
+        });
+
+        $user->refresh();
+        $request->session()->forget(['practice.attempts', 'practice.previous_type', 'certification.attempts']);
+
+        return response()->json([
+            'message' => $complete ? 'Seluruh progres akun menjadi 100%.' : 'Akses chapter akun berhasil disesuaikan.',
+            'redirect' => route('profile'),
+        ]);
     }
 }

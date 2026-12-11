@@ -34,6 +34,8 @@ class EnsureAccountIsActive
             return redirect()->route($loginRoute)->withErrors(['email' => $message]);
         }
 
+        $request->user()?->initializeStaffProgress();
+
         return $next($request);
     }
 }

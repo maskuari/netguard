@@ -16,22 +16,24 @@ class SchoolAccessTest extends TestCase
         $admin = User::factory()->admin()->create();
         $this->actingAs($admin)->post(route('admin.schools.store'), [
             'name' => 'SMKN 1 Amuntai', 'token' => 'smkn1-amuntai',
-        ])->assertRedirect(route('admin.dashboard'));
+        ])->assertRedirect(route('admin.schools.index'));
 
         $group = SchoolGroup::query()->firstOrFail();
         $this->assertSame('SMKN1-AMUNTAI', $group->token);
         $this->actingAs($admin)->post(route('admin.teachers.store'), [
             'name' => 'Bu Guru', 'email' => 'guru@example.com', 'gender' => 'wanita',
             'school_group_id' => $group->id, 'password' => 'Password123!', 'password_confirmation' => 'Password123!',
-        ])->assertRedirect(route('admin.dashboard').'#schools')
+        ])->assertRedirect(route('admin.teachers.index'))
             ->assertSessionHas('new_teacher_credentials', [
                 'email' => 'guru@example.com',
-                'password' => 'Password123!',
             ]);
 
         $teacher = User::query()->where('email', 'guru@example.com')->firstOrFail();
         $this->assertTrue($teacher->isTeacher());
         $this->assertSame($group->id, $teacher->school_group_id);
+        $this->get(route('admin.teachers.index'))->assertOk()
+            ->assertSeeText('Bu Guru')->assertSeeText('guru@example.com')->assertSeeText('SMKN 1 Amuntai');
+        $this->get(route('admin.schools.index'))->assertOk()->assertSeeText('SMKN1-AMUNTAI');
         $this->actingAs($teacher)->get(route('teacher.dashboard'))->assertOk();
         $this->actingAs($teacher)->get(route('admin.dashboard'))->assertForbidden();
         $this->post(route('logout'));

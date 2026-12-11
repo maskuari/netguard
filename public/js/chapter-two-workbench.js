@@ -1412,7 +1412,7 @@
                         const fieldSelector = ['[data-pool-interface]', '[data-dhcp-space]', '[data-dhcp-gateway]', '[data-pool-range]', '[data-dhcp-dns]', '[data-dhcp-lease]'][step];
                         const expected = step === 3 ? instruction.values.at(-1)[1] : instruction.values[0][1];
                         const fieldReady = step === 4 || value(fieldSelector) === normal(expected);
-                        return [instruction.title + '. ' + instruction.text + '\n\n' + values + '\n\n' + instruction.action + ' Jika Pak Amat memberi koreksi, perbaiki kolom pada layar ini, lalu klik Next lagi.', saved || (active && dhcpStep > step), fieldReady ? '[data-dhcp-next]' : fieldSelector];
+                        return [instruction.title + '. ' + instruction.text + '\n\n' + values + '\n\n' + instruction.action + ' Jika Pak Amat memberi koreksi, perbaiki kolom pada layar ini, lalu klik Next lagi.', saved || (active && dhcpStep > step), fieldReady ? '[data-dhcp-next]' : { selector: fieldSelector, expected }];
                     });
                     return [
                         ['Klik DHCP Setup untuk menyiapkan ' + addressInterfaces[group] + ' (' + dhcpNames[group] + ').', saved || active, '[data-start-dhcp]'],

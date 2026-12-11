@@ -1,7 +1,7 @@
 @extends('admin-layout')
 @section('title', 'Detail akun')
 @section('content')
-    <div class="admin-page-heading"><div><a class="admin-button admin-button--ghost" href="{{ route('admin.dashboard') }}#accounts"><svg class="admin-icon"><use href="#admin-back"/></svg>Kembali ke daftar akun</a><h1>Detail akun siswa</h1><p class="admin-page-description">Periksa identitas, akses, progres, dan catatan nilai.</p></div><button class="admin-button admin-button--danger" type="button" data-open-dialog="admin-delete-dialog" aria-haspopup="dialog"><svg class="admin-icon"><use href="#admin-trash"/></svg>Hapus akun</button></div>
+    <div class="admin-page-heading"><div><a class="admin-button admin-button--ghost" href="{{ route('admin.users.index') }}"><svg class="admin-icon"><use href="#admin-back"/></svg>Kembali ke daftar siswa</a><h1>Detail akun siswa</h1><p class="admin-page-description">Periksa identitas, akses, progres, dan catatan nilai.</p></div><button class="admin-button admin-button--danger" type="button" data-open-dialog="admin-delete-dialog" aria-haspopup="dialog"><svg class="admin-icon"><use href="#admin-trash"/></svg>Hapus akun</button></div>
     <div class="admin-detail-grid">
         <aside class="admin-card admin-detail-card">
             <div class="admin-profile-summary"><span class="admin-avatar"><img src="{{ asset($user->profileAvatarPath()) }}" alt="" decoding="async"></span><h2>{{ $user->name }}</h2><p>{{ $user->email }}</p><span class="admin-status {{ $user->is_active ? 'is-active' : 'is-inactive' }}">{{ $user->is_active ? 'Akun aktif' : 'Akun nonaktif' }}</span></div>

@@ -50,6 +50,8 @@
             const clearHighlight = () => {
                 highlighted?.classList.remove('chapter-guide-target');
                 highlighted = null;
+                const hint = list.querySelector?.('.chapter-guide-choice');
+                if (hint) hint.hidden = true;
             };
             const highlightControl = (instruction, stepKey, done, targetSelector) => {
                 if (highlightKey !== stepKey) {
@@ -70,8 +72,8 @@
                 const editors = [...root.querySelectorAll(editorSelector)].filter((node) => !node.closest('[hidden], [inert]') && node.getClientRects().length);
                 const activeEditor = editors.sort((left, right) => Number(right.style.zIndex || 0) - Number(left.style.zIndex || 0))[0];
                 root.querySelectorAll('button, a, input:not([type="hidden"]), select, textarea, [role="button"], [draggable="true"], [tabindex="0"]').forEach((control) => {
-                    if (!control.closest('.routeros, .winbox-window')) return;
-                    if (list.contains(control) || control.closest('.lab-guide, [hidden], [inert]') || control.disabled || control.readOnly || (!isFormField(control) && visited.has(control)) || !control.getClientRects().length) return;
+                    if (!control.closest('.routeros, .winbox-window') && !targets.some((target) => control.matches(target.selector))) return;
+                    if (list.contains(control) || control.closest('.lab-guide, [hidden], [inert]') || control.disabled || control.readOnly || !control.getClientRects().length) return;
                     if (control.getAttribute('aria-expanded') === 'true') return;
                     if (control.matches('.is-active') && control.closest('.ch2-window-tabs, .winbox-tabs')) return;
                     if (control.hasAttribute('data-open-window')) {
@@ -80,8 +82,8 @@
                         if (openedWindow && !openedWindow.closest('[hidden], [inert]') && openedWindow.getClientRects().length) return;
                     }
                     if (control.getAttribute('aria-selected') === 'true' && control.getAttribute('role') === 'tab') return;
-                    if (activeEditor && !activeEditor.contains(control)) return;
-                    const fieldLabel = control.closest('label');
+                    if (activeEditor && !activeEditor.contains(control) && !targets.some((target) => control.matches(target.selector))) return;
+                    const fieldLabel = control.labels?.[0] || control.closest('label');
                     const label = control.matches('input, select, textarea')
                         ? fieldLabel && [...fieldLabel.childNodes].filter((node) => node.nodeType === 3 || (node.nodeType === 1 && !node.matches('input, select, textarea') && !node.querySelector('input, select, textarea'))).map((node) => node.textContent).join(' ')
                         : control.textContent.replace(/[›▸▾▼→]/gu, ' ').trim();
@@ -94,8 +96,21 @@
                     }
                     const targetIndex = targets.findIndex((target) => control.matches(target.selector));
                     if (targets.length && targetIndex < 0) return;
-                    if (fieldIsReady(control, targets[targetIndex])) return;
-                    if (targetIndex >= 0) candidates.push({ control, position: -1000 + targetIndex, length: 0 });
+                    let target = targets[targetIndex];
+                    if (!target && control.matches('select')) {
+                        const choices = [...(control.options || [])].filter((option) => {
+                            const value = normalize(option.textContent);
+                            if (value.length < 2) return false;
+                            const position = text.indexOf(value);
+                            if (position < 0) return false;
+                            return !/[\p{L}\p{N}]/u.test(text[position - 1] || ' ')
+                                && !/[\p{L}\p{N}]/u.test(text[position + value.length] || ' ');
+                        });
+                        if (choices.length === 1) target = { expected: choices[0].value };
+                    }
+                    if (fieldIsReady(control, target)) return;
+                    const retryPenalty = visited.has(control) ? 10000 : 0;
+                    if (targetIndex >= 0) candidates.push({ control, position: -1000 + targetIndex + retryPenalty, length: 0, target });
                     const icon = control.querySelector('use')?.getAttribute('href')?.split('#').pop();
                     if (icon === 'add' || labels.some((value) => /^(add|tambah(?: .+)?)$/u.test(value))) labels.push('+');
                     if (icon === 'enable' || labels.some((value) => /^(enable|aktifkan)(?:\s|$)/u.test(value))) labels.push('✓', 'centang');
@@ -109,15 +124,34 @@
                         const before = text[position - 1] || ' ';
                         const after = text[position + value.length] || ' ';
                         if (value !== '+' && (/[\p{L}\p{N}]/u.test(before) || /[\p{L}\p{N}]/u.test(after))) continue;
-                        candidates.push({ control, position, length: value.length });
+                        candidates.push({ control, position: position + retryPenalty, length: value.length, target });
                     }
                 });
                 candidates.sort((left, right) => left.position - right.position || right.length - left.length);
-                const next = candidates[0]?.control || null;
+                const candidate = candidates[0];
+                const next = candidate?.control || null;
                 if (next !== highlighted) {
                     clearHighlight();
                     highlighted = next;
-                    highlighted?.classList.add('chapter-guide-target');
+                }
+                const instructionBody = list.querySelector?.('[aria-current="step"] .chapter-guide-instructions');
+                let choiceHint = instructionBody?.querySelector('.chapter-guide-choice');
+                const expected = candidate?.target?.expected;
+                const selectedOption = next?.matches('select') && expected !== undefined
+                    ? [...(next.options || [])].find((option) => normalize(option.value) === normalize(expected)) : null;
+                const hint = selectedOption ? 'Pilih pada dropdown: ' + selectedOption.textContent.trim() : '';
+                if (instructionBody && hint && !choiceHint) {
+                    choiceHint = document.createElement('p');
+                    choiceHint.className = 'chapter-guide-choice';
+                    choiceHint.setAttribute('role', 'status');
+                    instructionBody.append(choiceHint);
+                }
+                if (choiceHint) {
+                    if (choiceHint.textContent !== hint) choiceHint.textContent = hint;
+                    choiceHint.hidden = !hint;
+                }
+                if (highlighted && !highlighted.classList.contains('chapter-guide-target')) {
+                    highlighted.classList.add('chapter-guide-target');
                 }
             };
             const followTarget = (event) => {
@@ -132,6 +166,7 @@
                 window.clearTimeout(fieldTimer);
                 if (event.type === 'change' || control.matches('select, input[type="checkbox"]')) {
                     settledFields.add(control);
+                    schedule();
                     return;
                 }
                 const expectedStep = highlightKey;
@@ -201,8 +236,8 @@
             const observer = new MutationObserver((mutations) => {
                 if (mutations.some((mutation) => !list.contains(mutation.target))) schedule();
             });
-            observer.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class', 'disabled', 'open'] });
-            const events = ['click', 'input', 'change', 'drop', 'keydown'];
+            observer.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class', 'disabled', 'open', 'style', 'aria-expanded', 'aria-selected', 'value', 'checked'] });
+            const events = ['click', 'dblclick', 'input', 'change', 'drop', 'keydown', 'focusin', 'transitionend'];
             root.addEventListener('click', followTarget, true);
             root.addEventListener('change', followTarget, true);
             root.addEventListener('input', followFieldInput, true);

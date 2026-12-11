@@ -90,3 +90,18 @@
 .game-reset-confirm__actions button:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 440px) { .game-reset-confirm { padding: 20px; }.game-reset-confirm__actions { flex-direction: column-reverse; }.game-reset-confirm__actions button { width: 100%; } }
 @media (max-width: 540px) { .game-settings-dialog__header { padding: 16px; }.game-settings-dialog__body { padding: 10px 16px 16px; }.game-settings-reset { align-items: stretch; flex-direction: column; }.game-settings-reset button { width: 100%; } }
+
+.game-staff-progress { margin-top: 20px; padding: 20px; border: 1px solid #cbdcf2; border-radius: 16px; background: #f4f8ff; }
+.game-staff-progress__badge { padding: 5px 8px; border-radius: 6px; color: #255bb1; background: #e3edff; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+.game-staff-progress h3 { margin: 12px 0 7px; font-size: 17px; color: #163b68; }
+.game-staff-progress p { margin: 8px 0 14px; color: #627794; font-size: 13px; line-height: 1.7; }
+.game-staff-progress form { padding-top: 16px; margin-top: 16px; border-top: 1px solid #dbe5f4; }
+.game-staff-progress label { display: grid; gap: 9px; color: #365b87; font-size: 13px; font-weight: 700; }
+.game-staff-progress select { width: 100%; padding: 12px; border: 1px solid #bdcfe8; border-radius: 9px; color: #234c7b; background: #fff; font: inherit; font-size: 16px; }
+.game-staff-progress button { width: 100%; min-height: 44px; padding: 11px 15px; border: 1px solid #2463eb; border-radius: 9px; color: #fff; background: #2463eb; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
+.game-staff-progress button:disabled { opacity: .6; cursor: wait; }
+.game-staff-progress__links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+.game-staff-progress__links a { padding: 8px 11px; border: 1px solid #c8d8ef; border-radius: 8px; color: #2e5e9c; background: #fff; font-size: 12px; font-weight: 700; }
+.game-staff-progress .game-staff-progress__error { color: #ab3b40; }
+.game-staff-progress__error[hidden] { display: none; }
+@media (max-width: 480px) { .game-staff-progress { padding: 16px; } .game-staff-progress__links a { flex: 1 1 130px; text-align: center; } }

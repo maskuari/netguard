@@ -5,6 +5,7 @@
     </header>
     <div class="game-settings-dialog__body">
         @include('game-music-settings')
+        @include('staff-progress-controls')
         <form class="game-settings-reset" action="{{ route('profile.reset-progress') }}" method="post" data-reset-progress>
             @csrf
             <div><strong>Reset progres belajar</strong><p>Menghapus progres semua CP, hasil Practice, dan status Certification.</p></div>

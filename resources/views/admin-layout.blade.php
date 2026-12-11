@@ -10,19 +10,21 @@
         <script src="{{ asset('js/admin.js') }}?v={{ filemtime(public_path('js/admin.js')) }}" defer></script>
     </head>
     <body class="admin-body">
+        <a class="admin-skip-link" href="#admin-main">Langsung ke konten</a>
         @include('admin-icons')
         <aside class="admin-sidebar" id="admin-sidebar" aria-label="Menu administrasi">
             <a class="admin-brand" href="{{ route('admin.dashboard') }}">
                 <span class="admin-brand__mascot"><img src="{{ asset('images/logo/logo.png') }}" alt="" decoding="async"></span>
                 <span class="admin-brand__copy"><strong class="admin-brand__name">NetGuard<span> Academy</span></strong><small class="admin-brand__tagline">Administration</small></span>
             </a>
-            <p class="admin-section-label">WORKSPACE</p>
-            <nav class="admin-nav">
-                <a class="admin-nav-link admin-nav-link--dashboard{{ request()->routeIs('admin.dashboard') ? ' is-active' : '' }}" href="{{ route('admin.dashboard') }}"><svg class="admin-icon"><use href="#admin-grid"/></svg>Dashboard</a>
-                <a class="admin-nav-link{{ request()->routeIs('admin.users.*') ? ' is-active' : '' }}" href="{{ route('admin.dashboard') }}#accounts"><svg class="admin-icon"><use href="#admin-users"/></svg>Kelola akun</a>
-                <a class="admin-nav-link" href="{{ route('admin.dashboard') }}#progress"><svg class="admin-icon"><use href="#admin-chart"/></svg>Progres &amp; nilai</a>
-                <a class="admin-nav-link" href="{{ route('admin.dashboard') }}#schools"><svg class="admin-icon"><use href="#admin-users"/></svg>Sekolah &amp; guru</a>
-                <a class="admin-nav-link" href="{{ route('admin.dashboard') }}#activity"><svg class="admin-icon"><use href="#admin-clock"/></svg>Riwayat aktivitas</a>
+            <p class="admin-section-label">PENGELOLAAN</p>
+            <nav class="admin-nav" aria-label="Halaman pengelolaan">
+                <a class="admin-nav-link{{ request()->routeIs('admin.dashboard') ? ' is-active' : '' }}" href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif><svg class="admin-icon"><use href="#admin-grid"/></svg>Ringkasan</a>
+                <a class="admin-nav-link{{ request()->routeIs('admin.users.*') ? ' is-active' : '' }}" href="{{ route('admin.users.index') }}" @if (request()->routeIs('admin.users.*')) aria-current="page" @endif><svg class="admin-icon"><use href="#admin-users"/></svg>Siswa</a>
+                <a class="admin-nav-link{{ request()->routeIs('admin.schools.*') ? ' is-active' : '' }}" href="{{ route('admin.schools.index') }}" @if (request()->routeIs('admin.schools.*')) aria-current="page" @endif><svg class="admin-icon"><use href="#admin-shield"/></svg>Sekolah & Token</a>
+                <a class="admin-nav-link{{ request()->routeIs('admin.teachers.*') ? ' is-active' : '' }}" href="{{ route('admin.teachers.index') }}" @if (request()->routeIs('admin.teachers.*')) aria-current="page" @endif><svg class="admin-icon"><use href="#admin-users"/></svg>Guru</a>
+                <a class="admin-nav-link{{ request()->routeIs('admin.progress.*') ? ' is-active' : '' }}" href="{{ route('admin.progress.index') }}" @if (request()->routeIs('admin.progress.*')) aria-current="page" @endif><svg class="admin-icon"><use href="#admin-chart"/></svg>Progres Belajar</a>
+                <a class="admin-nav-link{{ request()->routeIs('admin.activity.*') ? ' is-active' : '' }}" href="{{ route('admin.activity.index') }}" @if (request()->routeIs('admin.activity.*')) aria-current="page" @endif><svg class="admin-icon"><use href="#admin-clock"/></svg>Riwayat Aktivitas</a>
             </nav>
             <div class="admin-sidebar__footer">
                 <span class="admin-status is-active"><svg class="admin-icon"><use href="#admin-shield"/></svg>Akses administrator</span>
@@ -33,6 +35,7 @@
             <header class="admin-topbar">
                 <div class="admin-topbar__title"><button class="admin-button admin-button--ghost" type="button" data-sidebar-toggle aria-label="Buka menu" aria-expanded="false" aria-controls="admin-sidebar"><svg class="admin-icon"><use href="#admin-menu"/></svg></button><span>Admin <span aria-hidden="true">/</span> @yield('title', 'Dashboard')</span></div>
                 <div class="admin-topbar__actions">
+                    <a class="admin-button admin-button--ghost" href="{{ route('profile') }}" aria-label="Atur progres akun saya"><svg class="admin-icon"><use href="#admin-chart"/></svg><span>Progres saya</span></a>
                     <a class="admin-button admin-button--ghost" href="{{ route('homepage') }}"><svg class="admin-icon"><use href="#admin-external"/></svg><span>Lihat website</span></a>
                     <button class="admin-user-chip" type="button" data-open-dialog="admin-password-dialog" aria-haspopup="dialog"><span class="admin-avatar"><svg class="admin-icon"><use href="#admin-shield"/></svg></span><span><strong>{{ auth()->user()->name }}</strong><small>Administrator</small></span></button>
                     <form action="{{ route('logout') }}" method="post" data-admin-action data-loading-label="Keluar dari akun admin...">@csrf<button class="admin-button admin-button--ghost" type="submit" aria-label="Keluar dari akun"><svg class="admin-icon"><use href="#admin-logout"/></svg></button></form>
